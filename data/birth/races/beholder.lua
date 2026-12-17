@@ -159,7 +159,13 @@ if writhe_def then
 		self.descriptor.race = real_race
 	end
 
-	writhe_def.copy.class_start_check = new_start
+	-- Writhing Ones get the Cults tentacles tree, so drop our tentacle-combat tree for them.
+	writhe_def.copy.class_start_check = function(self)
+		new_start(self)
+		if self.descriptor.race == "Beholder" then
+			self:unlearnTalentType("technique/tentacle-combat")
+		end
+	end
 	coe_def.copy.class_start_check = new_start
 end
 
