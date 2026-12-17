@@ -119,7 +119,7 @@ newTalent{
 		for px, ys in pairs(grids) do
 			for py, _ in pairs(ys) do
 				local act = game.level.map(px, py, Map.ACTOR)
-				if act
+				if act and self:reactionToward(act) < 0
 					then p.actors_in_gaze[act] = true
 
 					if self:knowTalent(self.T_BEHOLDER_FOCUS) then
