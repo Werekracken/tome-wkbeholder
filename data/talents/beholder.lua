@@ -48,10 +48,11 @@ newTalent{
 	end,
 	on_damage = function(self, t, damtype, dam)
 		--print("test-inside")
+		if dam <= 0 then return dam end
 		local cancel_damage_chance=t.getCancelDamageChance(self,t)
 		local phase_range=t.getPhaseRange(self,t)
 		if rng.percent(cancel_damage_chance) then
-			if dam>=self.max_life*.15 then
+			if dam>=self.max_life*.15 and not self.turn_procs.phase_shift then
 				self.turn_procs.phase_shift = true
 				self:teleportRandom(self.x, self.y, phase_range)
 			end
@@ -169,7 +170,7 @@ newTalent{
 		--local power = self:spellCrit(t.getSleepPower(self, t))
 		self:project(tg, x, y, function(tx, ty)
 			local target = game.level.map(tx, ty, Map.ACTOR)
-			if target then
+			if target and self:reactionToward(target) < 0 then
 				if target:canBe("fear") and target:checkHit(self:combatSpellpower(), target:combatMentalResist(), 0, 95) then
 
 					target:setEffect(target.EFF_PANICKED, duration, {src=self,range=10,chance=chance})
@@ -225,7 +226,8 @@ newTalent{
 			local x, y = util.findFreeGrid(tx, ty, 2, true, {[Map.ACTOR]=true})
 			if not x then
 				game.logPlayer(self, "Not enough space to summon!")
-				return
+				if i == 1 then return end
+				break
 			end
 
 			local NPC = require "mod.class.NPC"
@@ -305,7 +307,7 @@ newTalent{
 	cooldown = 0,
 	no_unlearn_last = true,
 	is_spell=true,
-	activate = function(self, who)
+	activate = function(self, t)
 		self.old_faction_cloak = self.faction
 		local new_faction
 		if self.descriptor.world == "Orcs" then
@@ -326,9 +328,9 @@ newTalent{
 		self:updateModdableTile()
 		--if self.player then engine.Map:setViewerFaction(self.faction) end
 
-		if game.party:hasMember(who) then
+		if game.party:hasMember(self) then
 			for m, _ in pairs(game.party.members) do
-				if m.summon and m.summon.summoner == self then
+				if m.summoner == self then
 					m.faction = self.faction
 				end
 			end
@@ -336,7 +338,7 @@ newTalent{
 		engine.Map:setViewerFaction(self.faction)
 		return {}
 	end,
-	deactivate = function(self, who)
+	deactivate = function(self, t, p)
 		self.faction = self.old_faction_cloak
 		if self.descriptor and self.descriptor.race and self:attr("undead") then self.descriptor.fake_race = nil end
 		if self.descriptor and self.descriptor.subrace and self:attr("undead") then self.descriptor.fake_subrace = nil end
@@ -353,11 +355,10 @@ newTalent{
 		self:updateModdableTile()
 		if self.player then engine.Map:setViewerFaction(self.faction) end
 
-		if game.party:hasMember(who) then
+		if game.party:hasMember(self) then
 			for m, _ in pairs(game.party.members) do
-				if m.summon and m.summon.summoner == self then
-					--m.faction = self.faction
-					engine.Map:setViewerFaction(self.faction)
+				if m.summoner == self then
+					m.faction = self.faction
 				end
 			end
 		end
