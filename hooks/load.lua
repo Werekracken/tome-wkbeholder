@@ -69,10 +69,8 @@ class:bindHook("Actor:postUseTalent", function(self, data)
 	if data.t.is_spell and self:hasEffect(self.EFF_DRAINED_BY_THE_GAZE) and not self:attr("talent_reuse") and not (data.t.mode == "sustained" and self:isTalentActive(data.t.id)) then
 		local p = self:hasEffect(self.EFF_DRAINED_BY_THE_GAZE)
 
-			p.src.__project_source = p.src.sustain_talents.T_DRAINING_GAZE.effect
 			local dam_crit = p.src:spellCrit(p.dam_retribution)
 			DamageType:get(DamageType.PURE_MANADRAIN).projector(p.src, self.x, self.y, DamageType.PURE_MANADRAIN, {dam=dam_crit})
-			p.src.__project_source = nil
 
 			local mana_gained = p.src:callTalent(p.src.T_DRAINING_GAZE, "getManaGain")
 
