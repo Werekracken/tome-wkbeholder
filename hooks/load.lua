@@ -17,34 +17,20 @@ class:bindHook("ToME:load", function(self, data)
 	DamageType:loadDefinition("data-wkbeholder/damage_types.lua")
 	Combat.weapon_talents.tentacle = ActorTalents.T_TENTACLE_MASTERY
 
-	--SUPER NAUGHTY MANABURN DAMAGE RESIST!!!
-	DamageType.dam_def[DamageType.MANABURN].projector = function(src, x, y, type, dam)
+	-- Central Eye talents give manaburn_resist, which reduces Manaburn before the
+	-- game's own projector drains resources and deals the arcane damage.
+	local base_manaburn = DamageType.dam_def[DamageType.MANABURN].projector
+	DamageType.dam_def[DamageType.MANABURN].projector = function(src, x, y, dtype, dam, state)
 		local target = game.level.map(x, y, Map.ACTOR)
-		if target then
-			local protect = math.min((target:attr("manaburn_resist") or 0 )/100,1)
-
-			local mana = dam *(1-protect)
-			local vim = dam*(1-protect) / 2
-			local positive = dam*(1-protect) / 4
-			local negative = dam*(1-protect) / 4
-
-			mana = math.min(target:getMana(), mana)
-			vim = math.min(target:getVim(), vim)
-			positive = math.min(target:getPositive(), positive)
-			negative = math.min(target:getNegative(), negative)
-
-			target:incMana(-mana)
-			target:incVim(-vim)
-			target:incPositive(-positive)
-			target:incNegative(-negative)
-
-			local drained = math.max(mana, vim * 2, positive * 4, negative * 4)
-			if protect>0 and protect<1 and drained>0 then
-				game.logSeen(target, "#PURPLE#%s is protected from %d manaburn damage!", target.name:capitalize(),drained /(1-protect)-drained)
+		local protect = target and math.min((target:attr("manaburn_resist") or 0) / 100, 1) or 0
+		if protect > 0 and type(dam) == "number" then
+			local blocked = dam * protect
+			dam = dam - blocked
+			if blocked >= 1 then
+				game.logSeen(target, "#PURPLE#%s is protected from %d manaburn damage!", target:getName():capitalize(), blocked)
 			end
-			return DamageType:get(DamageType.ARCANE).projector(src, x, y, DamageType.ARCANE, drained)
 		end
-		return 0
+		return base_manaburn(src, x, y, dtype, dam, state)
 	end
 
 	--Add parameters to particular talents for Gaze Mastery (Paralyzing Gaze)
