@@ -1,81 +1,7 @@
-function setupSummon(self, m, x, y, no_control)
-	m.unused_stats = 0
-	m.unused_talents = 0
-	m.unused_generics = 0
-	m.unused_talents_types = 0
-	m.no_inventory_access = true
-	m.no_points_on_levelup = true
-	m.save_hotkeys = true
-	m.ai_state = m.ai_state or {}
-	m.ai_state.tactic_leash = 100
-	-- Try to use stored AI talents to preserve tweaking over multiple summons
-	m.ai_talents = self.stored_ai_talents and self.stored_ai_talents[m.name] or {}
-	local main_weapon = self:getInven("MAINHAND") and self:getInven("MAINHAND")[1]
-	m.life_regen = m.life_regen + (self:attr("nature_summon_regen") or 0)
-	m:attr("combat_apr", self:combatAPR(main_weapon))
-	m.inc_damage = table.clone(self.inc_damage, true)
-	m.resists_pen = table.clone(self.resists_pen, true)
-	m:attr("stun_immune", self:attr("stun_immune"))
-	m:attr("blind_immune", self:attr("blind_immune"))
-	m:attr("pin_immune", self:attr("pin_immune"))
-	m:attr("confusion_immune", self:attr("confusion_immune"))
-	m:attr("numbed", self:attr("numbed"))
-	if game.party:hasMember(self) then
-		local can_control = not no_control and self:knowTalent(self.T_SUMMON_CONTROL)
-
-		m.remove_from_party_on_death = true
-		game.party:addMember(m, {
-			control=can_control and "full" or "no",
-			type="summon",
-			title="Summon",
-			orders = {target=true, leash=true, anchor=true, talents=true},
-			on_control = function(self)
-				local summoner = self.summoner
-				self:setEffect(self.EFF_SUMMON_CONTROL, 1000, {incdur=summoner:callTalent(summoner.T_SUMMON_CONTROL, "lifetime"), res=summoner:callTalent(summoner.T_SUMMON_CONTROL, "DamReduc")})
-				self:hotkeyAutoTalents()
-			end,
-			on_uncontrol = function(self)
-				self:removeEffect(self.EFF_SUMMON_CONTROL)
-			end,
-		})
-	end
-	m:resolve() m:resolve(nil, true)
-	m:forceLevelup(self.level)
-	game.zone:addEntity(game.level, m, "actor", x, y)
-	game.level.map:particleEmitter(x, y, 1, "summon")
-
-	-- Summons never flee
-	m.ai_tactic = m.ai_tactic or {}
-	m.ai_tactic.escape = 0
-
-	local p = self:hasEffect(self.EFF_FRANTIC_SUMMONING)
-	if p then
-		p.dur = p.dur - 1
-		if p.dur <= 0 then self:removeEffect(self.EFF_FRANTIC_SUMMONING) end
-	end
-
-	if m.wild_gift_detonate and self:isTalentActive(self.T_MASTER_SUMMONER) and self:knowTalent(self.T_GRAND_ARRIVAL) then
-		local dt = self:getTalentFromId(m.wild_gift_detonate)
-		if dt.on_arrival then
-			dt.on_arrival(self, self:getTalentFromId(self.T_GRAND_ARRIVAL), m)
-		end
-	end
-
-	if m.wild_gift_detonate and self:isTalentActive(self.T_MASTER_SUMMONER) and self:knowTalent(self.T_NATURE_CYCLE) then
-		local t = self:getTalentFromId(self.T_NATURE_CYCLE)
-		for _, tid in ipairs{self.T_RAGE, self.T_DETONATE, self.T_WILD_SUMMON} do
-			if self.talents_cd[tid] and rng.percent(t.getChance(self, t)) then
-				self.talents_cd[tid] = self.talents_cd[tid] - t.getReduction(self, t)
-				if self.talents_cd[tid] <= 0 then self.talents_cd[tid] = nil end
-				self.changed = true
-			end
-		end
-	end
-
-	if self:knowTalent(self.T_BLIGHTED_SUMMONING) then m:incIncStat("mag", self:getMag()) end
-
-	self:attr("summoned_times", 1)
-end
+-- Use the game's own summon setup and damage descriptions, so they stay current
+-- with ToME updates.
+setupSummon = Talents.main_env.setupSummon
+damDesc = Talents.main_env.damDesc
 
 getEyeDelay = function(self)
 	local delay = -1
@@ -84,14 +10,6 @@ getEyeDelay = function(self)
 		delay = delay + math.ceil(p.power/2)
 	end
 		return delay
-end
-damDesc = function(self, type, dam)
-	-- Increases damage
-	if self.inc_damage then
-		local inc = (self.inc_damage.all or 0) + (self.inc_damage[type] or 0)
-		dam = dam + (dam * inc / 100)
-	end
-	return dam
 end
 function combatStatTalentIntervalDamage(self,t, stat, min, max, stat_weight)
 	local stat_weight = stat_weight or 0.5
