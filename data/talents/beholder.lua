@@ -392,7 +392,7 @@ newTalent{
 				else amt = amts_by_tier[o.material_level]
 				end
 			elseif o.rare
-				and not o.subtype == "taint" then --Quick compatibility fix for HousePet's taints addon
+				and o.subtype ~= "taint" then --Quick compatibility fix for HousePet's taints addon
 				amt = amt*({3, 3, 4, 4, 5})[o.material_level]
 			end
 			self:removeObject(self:getInven("INVEN"), item)
