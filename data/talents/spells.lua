@@ -258,29 +258,25 @@ function getGazeDelta(self)
 	return dx, dy
 end
 
+local gaze_damtypes = {
+	MANADRAIN_GAZE = true, MANADRAIN_GAZE_PLUS = true,
+	PARALYZING_GAZE = true, PARALYZING_GAZE_PLUS = true,
+}
+
 --Gaze helper function
---Clears all gaze grids on current level for a given source actor
+--Removes every gaze area the given actor has on the current level
 --@param self source actor
-function purgeGazeGrids(self, type)
-		--set up a list of effect grids we want to purge
-		local kill_list_gs = {}
-		--if type ~= "manadrain" or type ~= "paralyzing" then print("Bad gaze type sent to purgeGazeGrids!") end
-
-		for i, eff in ipairs(game.level.map.effects) do
-			if (string.find(eff:getName(), "MANADRAIN_GAZE") or string.find(eff:getName(), "PARALYZING_GAZE")) and eff.src == self then
-				kill_list_gs[#kill_list_gs+1]=i
-			end
-		end
-
-		for i = #kill_list_gs, 1, -1 do --Run through the list in reverse as list order will be altered
-			table.remove(game.level.map.effects, kill_list_gs[i])
-		end
+function purgeGazeGrids(self)
+	-- Collect first: removeEffect changes the list we are walking.
+	local old = {}
+	for _, eff in ipairs(game.level.map.effects) do
+		if eff.src == self and gaze_damtypes[eff.damtype] then old[#old+1] = eff end
+	end
+	for _, eff in ipairs(old) do game.level.map:removeEffect(eff) end
 end
-		--table.removeFromList(game.level.map.effects, unpack(kill_list_gs))
 
 --Gaze helper function
---Clears all gaze grids on current level for a given source actor
---@param self source actor
+--Removes the Intensify Gaze particles on the current level
 function purgeGazeParticles(self, type)
 	--if type ~= "manadrain" or type ~= "paralyzing" then print("Bad gaze type sent to purgeGazeGrids!") end
 	for i, eff in ipairs(game.level.map.particles) do
