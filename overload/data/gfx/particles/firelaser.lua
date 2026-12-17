@@ -31,13 +31,11 @@ return { generator = function()
 	--local possible = {1,16,32}
 	local r = rng.range(1, ray.size - 32)
 	--local id, r = rng.table(possible)
-	local tile_size=engine.Map.tile_w * 0.60
 	local ra = a + (rng.chance(2) and math.rad(-90) or math.rad(90))
-	local rr = rng.float(2, engine.Map.tile_w * 1.20)
+	local rr = 2
 
 	local vel = rng.float(1.2, 6)
 
-	rr=2
 	return {
 		life = 32 / vel,
 		size = rng.float(4, 10), sizev = -0.1, sizea = 0,

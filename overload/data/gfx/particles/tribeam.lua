@@ -34,19 +34,19 @@ return { generator = function()
 	local tile_size=engine.Map.tile_w * 0.60
 	local ra = a + (rng.chance(2) and math.rad(-90) or math.rad(90))
 	local rr = rng.float(2, engine.Map.tile_w * 1.20)
-	
+
 	local vel = rng.float(1.2, 6)
 	if rr >=2 and rr<((tile_size-2)/3)  then
 	rr=2
 	return {
 		life = 32 / vel,
 		size = rng.float(4, 10), sizev = -0.1, sizea = 0,
-		
+
 		x = r * math.cos(a) + rr * math.cos(ra), xv = 0, xa = 0,
 		y = r * math.sin(a) + rr * math.sin(ra), yv = 0, ya = 0,
 		dir = ray.dir, dirv = 0, dira = 0,
 		vel = vel, velv = -0.1, vela = 0.01,
-		
+
 		r = rng.range(140, 200)/255, rv = 0, ra = 0,
 		g = rng.range(180, 220)/255, gv = 0, ga = 0,
 		b = rng.range(220, 240)/255, bv = 0, ba = 0,
@@ -58,15 +58,15 @@ return { generator = function()
 	return {
 		life = 32 / vel,
 		size = rng.float(4, 10), sizev = -0.1, sizea = 0,
-		
+
 		x = r * math.cos(a) + rr * math.cos(ra)*(.8*(ray.size - 32 - 2-r)/(ray.size - 32 - 2)), xv = 0, xa = 0,
 		y = r * math.sin(a) + rr * math.sin(ra)*(.8*(ray.size - 32 - 2-r)/(ray.size - 32 - 2)), yv = 0, ya = 0,
 		dir = ray.dir, dirv = 0, dira = 0,
 		vel = vel, velv = -0.1, vela = 0.01,
-		
+
 		r = 0,   rv = 0, ra = 0,
 		g = rng.range(170, 210)/255,   gv = 0, ga = 0,
-		b = rng.range(200, 255)/255,   gv = 0, ga = 0,
+		b = rng.range(200, 255)/255,   bv = 0, ba = 0,
 		a = rng.range(230, 225)/255,   av = 0, aa = 0,
 	}
 	end
@@ -80,14 +80,14 @@ return { generator = function()
 		y = r * math.sin(a) + rr * math.sin(ra)*((ray.size - 32 - 2-r)/(ray.size - 32 - 2)), yv = 0, ya = 0,
 		dir = ray.dir, dirv = 0, dira = 0,
 		vel = vel, velv = -0.1, vela = 0.01,
-		
+
 		r = rng.range(220, 255)/255,  rv = 0, ra = 0,
 		g = rng.range(200, 230)/255,  gv = -0.04, ga = 0,
 		b = 0,                        bv = 0, ba = 0,
 		a = rng.range(25, 220)/255,   av = 0, aa = 0,
 	}
 	end
-	
+
 end, },
 function(self)
 	self.nb = (self.nb or 0) + 1

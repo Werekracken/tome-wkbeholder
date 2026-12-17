@@ -66,7 +66,6 @@ newTalent{
 			splash = r2.getBonusSplash(self,r2) * final_damage/100
 		end
 		if not x or not y then return nil end
-		local grids = nil
 		local burnper  = 0
 		if self:knowTalent(self.T_BLAST_BEAM) then
 			local z = self:getTalentFromId(self.T_BLAST_BEAM)
@@ -83,7 +82,7 @@ newTalent{
 			-- end
 		end
 
-		grids = self:project(tg, x, y, DamageType.FLAMELASER, {damage=final_damage,splash=splash,radius = tg.radius,friendlyfire=true,explosion=explode, burn = burnper})
+		self:project(tg, x, y, DamageType.FLAMELASER, {damage=final_damage,splash=splash,radius = tg.radius,friendlyfire=true,explosion=explode, burn = burnper})
 		local _ _, x, y = self:canProject(tg, x, y)
 
 		game.level.map:particleEmitter(self.x, self.y, tg.radius, "firelaser", {tx=x-self.x, ty=y-self.y})
@@ -117,7 +116,7 @@ newTalent{
 		local splash = t.getBonusSplash(self, t)
 		local radius = t.getRadiusBonus(self, t)
 		return ([[Increases your critical chance with your fire eyestalk by %d%%.
-		Your flame laser will cause %d%% percent splash damage within %d radius of your target.]]):
+		Your flame laser will deal %d%% splash damage within radius %d of your target.]]):
 		format(crit,splash,radius)
 	end,
 }
@@ -138,7 +137,7 @@ newTalent{
 	info = function(self, t)
 		local burn = t.getBonusBurn(self, t)
 		return ([[Causes your Flame Laser to burn victims for %d%% of the original damage over 4 turns.
-		Reduces self inflicted fire damage by %d%%]]):
+		Reduces fire damage you deal to yourself by %d%%.]]):
 		format(burn,self:getTalentLevelRaw(t) * 18)
 	end,
 }

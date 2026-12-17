@@ -40,7 +40,6 @@ newTalent{
 		return 100*self:combatScale(tl, 0.2, 1, 0.3, 5)
 	end,
 	getManaGain = function(self, t)
-		local gem_multiplier = 1+getGemLevel(self)*0.3
 		return self:combatScale(self:combatSpellpower(), 0.8, 10, 1.25, 40)*self:combatTalentScale(t, 1, 2, 0.6)
 	end,
 	getCooldownPenalty = function(self, t)
@@ -100,7 +99,7 @@ newTalent{
 		local dam = t.getDamage(self, t)
 		local dam_retribution = t.getRetributionDamage(self, t)
 
-		local grids = getGazeGrids(self, _, d)
+		local grids = getGazeGrids(self)
 		if not grids then return end
 
 		--Enemy spellcasters cannot evade our gaze by trapping us in ice! This is fun.
@@ -120,7 +119,7 @@ newTalent{
 		for px, ys in pairs(grids) do
 			for py, _ in pairs(ys) do
 				local act = game.level.map(px, py, Map.ACTOR)
-				if act
+				if act and self:reactionToward(act) < 0
 					then p.actors_in_gaze[act] = true
 
 					if self:knowTalent(self.T_BEHOLDER_FOCUS) then
@@ -167,7 +166,7 @@ newTalent{
 			-- self:getTalentRange(t), {delta_x=dx, delta_y=dy}, grids
 			self:getTalentRange(t), dir, self:getTalentTarget(t).eye_angle or 55,
 			--overlay
-			engine.Entity.new{alpha=20, display='', back_color=colors.VIOLET},
+			engine.Entity.new{alpha=30, display='', back_color=colors.VIOLET},
 			--update_fct, selffire, friendlyfire
 			nil, 0, 0
 		)
@@ -184,17 +183,17 @@ newTalent{
 
 		--Apply additional nonsense with Intensify Gaze active
 		if self:isTalentActive(self.T_INTENSIFY_GAZE) then
-			local p = self.sustain_talents["T_INTENSIFY_GAZE"]
+			local ip = self.sustain_talents["T_INTENSIFY_GAZE"]
 
-			p.effect_intense = game.level.map:addEffect(self, eff_x, eff_y, 2, engine.DamageType.MANADRAIN_GAZE_PLUS, {dam=dam,dur=1,power_check=self:combatSpellpower()},1, dir, self:getTalentTarget(t).eye_angle or 55, {type="manadrain", only_one = false}, nil, 0, 0)
+			ip.effect_intense = game.level.map:addEffect(self, eff_x, eff_y, 2, engine.DamageType.MANADRAIN_GAZE_PLUS, {dam=dam,dur=self:callTalent(self.T_INTENSIFY_GAZE, "getSilenceDuration"),power_check=self:combatSpellpower()},1, dir, self:getTalentTarget(t).eye_angle or 55, {type="manadrain", only_one = false}, nil, 0, 0)
 
-			p.effect_intense.grids = grids
+			ip.effect_intense.grids = grids
 
 			--Patch particle grids in, bit messy but works
-			p.effect_intense.particles = {}
+			ip.effect_intense.particles = {}
 			for px, ys in pairs(grids) do
 				for py, _ in pairs(ys) do
-					p.effect_intense.particles[#p.effect_intense.particles+1] = game.level.map:particleEmitter(px, py, 1, "manadrain", {})
+					ip.effect_intense.particles[#ip.effect_intense.particles+1] = game.level.map:particleEmitter(px, py, 1, "manadrain", {})
 				end
 			end
 		end
@@ -213,7 +212,7 @@ newTalent{
 			if self:isTalentActive(self.T_INTENSIFY_GAZE) then
 				--Check this is the last action of the last turn when the beholder will have the sustain ready.
 				if self.sustain_talents.T_INTENSIFY_GAZE.beholder_sustain_dur <= (self.energyBase + game.energy_to_act*self:combatMovementSpeed(self.x, self.y))/game.energy_to_act then
-				 	self:forceUseTalent(self.T_INTENSIFY_GAZE, {ignore_energy=true})
+					self:forceUseTalent(self.T_INTENSIFY_GAZE, {ignore_energy=true})
 				end
 			end
 			t.drawGaze(self, t)
@@ -230,8 +229,8 @@ newTalent{
 		--Cancel other gazes
 		local acts = {}
 		for tid, p in pairs(self.sustain_talents) do
-			local t = self:getTalentFromId(tid)
-			if t.is_gaze then
+			local gaze = self:getTalentFromId(tid)
+			if gaze.is_gaze then
 				for act, _ in pairs(p.actors_in_gaze) do
 					acts[act]=true
 				end
@@ -262,16 +261,17 @@ newTalent{
 		local dam_retribution = t.getRetributionDamage(self, t)
 		local radius = t.true_range(self,t)
 		local mana_gain = t.getManaGain(self,t)
-		local cooldown_penalty = (1+t.getCooldownPenalty(self, t))*100
+		local cooldown_penalty = t.getCooldownPenalty(self, t)*100
 		local spell_failure = t.getSpellFailure(self,t)
-		return ([[Project a size %d cone of anti-magic energy from your central eye that interrupts spellcasting, causing up to %d manaburn damage per turn to all enemy targets in the area as you drain mana, vim, paradox, or positive and negative energy, and an additional %d manaburn damage to any target casting a spell. Spells affected will suffer a %d%% chance to be disrupted, and they will also have their cooldown multiplied by %d%%.
+		return ([[Project a cone of anti-magic from your central eye, radius %d, in the direction you are facing. Each turn, enemies in the cone:
+		- are drained of up to %d mana (or the equivalent vim, positive or negative energy, or are filled with paradox), taking arcane damage equal to what was drained. Enemies with none of these resources take no damage.
+		- have a %d%% chance for their spells to fail.
+		- suffer a backlash whenever they use a spell, whether or not it fails: they are drained for up to %d more arcane damage, and that spell's cooldown is increased by %d%%.
+		You regain up to %0.2f mana for each enemy drained and for each backlash.
 
-		The beholder will regenerate %0.2f mana for each enemy and ability affected in this fashion.
-
-		The gaze will persist (in the direction you are facing) only so long as your central eye remains open. When closing your central eye, the gaze will be inactive until it opens again. You can only fire this attack in one of the basic 8 directions of movement. Damage will increase with Spellpower.
-
-		Each point in central eye talents also reduces mana lost from manaburn by 2%%.]]):
-		format(radius, dam_base, dam_retribution, spell_failure, cooldown_penalty, mana_gain)
+		The gaze turns as you move, and only works while your central eye is open. Use Direct Gaze to keep it on one target. The damage increases with your Spellpower.
+		Each talent point in the central-eye tree makes you 2%% resistant to manaburn.]]):
+		format(radius, dam_base, spell_failure, dam_retribution, cooldown_penalty, mana_gain)
 	end,
 }
 
@@ -297,7 +297,7 @@ newTalent{
 	end,
 	swapCheck = function(self, t, target)
 		if target.summoner == self then game.logPlayer(self, "You cannot swap creatures you summoned.") return nil end
-		if target.summoner_time or target.summoner then game.logPlayer(self, "You cannot swap a creature which has an expiration time or a master.") return nil end
+		if target.summon_time or target.summoner then game.logPlayer(self, "You cannot swap a creature which has an expiration time or a master.") return nil end
 		if not t.allowedRank(self, t, target.rank) then local ranktext, rankcolor = target:TextRank() game.logPlayer(self, "You cannot swap a creature of this rank (%s%s#LAST#).", rankcolor, ranktext) return nil end
 		return true
 	end,
@@ -309,6 +309,7 @@ newTalent{
 		if not x or not y then return nil end
 		if not target or target.dead or target == self then return end
 		if game.party:hasMember(target) then return end
+		if not t.swapCheck(self, t, target) then return end
 		if target.instakill_immune and target.instakill_immune >= 1 then  -- We special case this instead of letting the canBe check waste the talent because instakill is at present always binary
 			game.logSeen(target, "%s is immune to this effect!", target.name:capitalize())
 			return
@@ -318,11 +319,12 @@ newTalent{
 			return
 		end
 		self:project(tg, x, y, function(px, py)
-			local target = game.level.map(px, py, Map.ACTOR)
-			if target:canBe("instakill") then
-				target:setEffect(target.EFF_TEMPORAL_SWAP, t.getduration(self), {src=self})
+			local victim = game.level.map(px, py, Map.ACTOR)
+			if not victim then return end
+			if victim:canBe("instakill") then
+				victim:setEffect(victim.EFF_TEMPORAL_SWAP, t.getduration(self), {src=self})
 			else
-				game.logSeen(target, "%s resists the temporal swap!", target.name:capitalize())
+				game.logSeen(victim, "%s resists the temporal swap!", victim.name:capitalize())
 			end
 		end)
 		return true
@@ -333,17 +335,17 @@ newTalent{
 		fake.rank = 3; local rt3, rc3 = self.TextRank(fake)
 		fake.rank = 3.2; local rt5, rc5 = self.TextRank(fake)
 		fake.rank = 3.5; local rt7, rc7 = self.TextRank(fake)
-		return ([[Gaze across alternate timelines to find a version of your target that is allied to you, then swap them through to this reality for %s turns (based on your Willpower).
-		When the effect ends the temporal waveform collapses, sending your ally safely back to their own timeline and returning your enemy to this timeline.
-		Targets with ranks at or above rare must be below 80%% of their maximum life to be replaced.
-		This effect cannot be saved against but checks instakill immunity.
+		return ([[Gaze across alternate timelines to find a version of your target that is allied to you, and swap it into this reality.
+		#GOLD#For %s turns (based on your Willpower), the target becomes friendly and fights on your side.#LAST# It acts on its own; you cannot control it.
+		When the effect ends, the timelines snap back and the original, hostile creature returns.
+		There is no saving throw, but creatures immune to instant death cannot be swapped, nor can summons or creatures with a master. Rare and stronger creatures must be below 80%% of their maximum life.
 
-		You may only swap creatures of the following rank %s%s#LAST# or lower.
-		At level 3 up to rank %s%s#LAST#.
-		At level 5 up to rank %s%s#LAST#.
-		At level 7 up to rank %s%s#LAST#.
+		You can swap creatures of rank %s%s#LAST# or lower.
+		At talent level 3, up to rank %s%s#LAST#.
+		At talent level 5, up to rank %s%s#LAST#.
+		At talent level 7, up to rank %s%s#LAST#.
 
-		Each point in central eye talents also reduces mana lost from manaburn by 2%%.]]):format(t.getduration(self), rc0, rt0, rc3, rt3, rc5, rt5, rc7, rt7)
+		Each talent point in the central-eye tree makes you 2%% resistant to manaburn.]]):format(t.getduration(self), rc0, rt0, rc3, rt3, rc5, rt5, rc7, rt7)
 	end,
 }
 
@@ -361,9 +363,9 @@ newTalent{
 	on_unlearn = function(self, t) self:attr("manaburn_resist",-2) end,
 	info = function(self, t)
 		local boost =t.get_bonus_crit(self,t)
-		return ([[Your central eye allows you to focus clearly on your targets. Increases your critical power by %d%% on all targets within your gaze.
-		This value will increase with your Spellpower.
-		Each point in central eye talents also reduces mana lost from manaburn by 2%%.]]):format(boost)
+		return ([[Your central eye lets you focus clearly on your targets. Your critical hits deal +%d%% critical damage to enemies within your gaze.
+		This bonus increases with your Spellpower.
+		Each talent point in the central-eye tree makes you 2%% resistant to manaburn.]]):format(boost)
 	end,
 }
 
@@ -380,6 +382,10 @@ newTalent{
 		return math.max(c - 2*gem_level, 0)
 	end,
 	mode = "sustained",
+	iconOverlay = function(self, t, p)
+		if not p.beholder_sustain_dur or p.beholder_sustain_dur <= 0 then return "" end
+		return tostring(p.beholder_sustain_dur), "buff_font"
+	end,
 	mana = 10,
 	true_range = function(self, t)
 		local r = 5
@@ -408,20 +414,6 @@ newTalent{
 		local num = self:getTalentLevel(t)
 		return self:combatScale(num, 0.25, 0.7, 0.5, 3.5)*100
 	end,
-	on_pre_use = function(self, t, silent)
-	if self:hasEffect(self.EFF_DRAINED_CENTRAL_EYE) then
-		if not silent  then
-			game.logPlayer(self, "Your central eye is too drained to use this power!")
-		end
-		return false
-	end
-	if self:hasEffect(self.EFF_BLINDED) then
-		if not silent  then
-			game.logPlayer(self, "You cannot use your central eye while blind!")
-		end
-		return false
-	end
-	return true end,
 	--target = function(self, t) return {type="hit",range= 1} end,
 	target = function(self, t) return {type="cone",range= 0,radius=t.true_range(self,t),selffire=false,talent=t} end,
 	on_learn = function(self, t) self:attr("manaburn_resist",2) end,
@@ -462,21 +454,12 @@ newTalent{
 		return true
 	end,
 	info = function(self, t)
-		local radius = t.true_range(self,t)
-		local dam = t.getDamage(self, t)
-		local field_duration = t.getDuration(self,t)
 		local dur = t.getDuration(self, t)
 		local eye_cooldown = t.getEyeCooldown(self, t)
 		local silence_dur = t.getSilenceDuration(self, t)
-		local immunity_dur = t.getImmunityDuration(self, t)
-		local stun_resist_pen = t.getResistPenetration(self,t)*100
-		local projectile_slow = t.getProjectileSlow(self, t)
-		return ([[Intensify your gaze, evoking an enhanced effect according to whichever gaze is active. After %d turns, your eye will be exhausted and will close for %d turns.
+		return ([[Intensify your Draining Gaze for %d turns, so that it also silences the enemies in it for %d turns (a mental save resists).
+		Afterwards, your central eye is exhausted and closes for %d turns.
 
-		Draining Gaze: The gaze will silence targets for %d turns.
-
-		Each point in central eye talents also reduces mana lost from manaburn by 2%%.]]):format(dur, eye_cooldown, silence_dur, stun_resist_pen, projectile_slow)
-		-- Took this next line out of the description because there is no stand alone Paralyzing Gaze. WK 2021/05/08
-			--Paralyzing Gaze: Targets within the gaze have their global speed as well as their stun/confusion/sleep/paralysis resistances reduced by %d%%. Also, all projectiles in the area will be slowed by %d%%.
+		Each talent point in the central-eye tree makes you 2%% resistant to manaburn.]]):format(dur, silence_dur, eye_cooldown)
 	end,
 }

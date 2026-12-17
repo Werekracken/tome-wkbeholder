@@ -45,7 +45,6 @@ newTalent{
 		local x, y = self:getTarget(tg)
 		local critboost = 0
 		local nb = 1
-		local dazechance = 25
 		if self:knowTalent(self.T_LIGHTNING_FOCUS) then
 			local r = self:getTalentFromId(self.T_LIGHTNING_FOCUS)
 			critboost = r.getBonusCrit(self,r)
@@ -67,11 +66,7 @@ newTalent{
 			current_hp=a.life+ (-a.die_at or 0)
 		end
 		local realdam = DamageType:get(DamageType.LIGHTNING).projector(self, x, y, DamageType.LIGHTNING, final_damage)
-		print(lightning)
-		print(current_hp)
-		print(realdam)
 		realdam = math.min(realdam,current_hp)
-		print(realdam)
 		game.level.map:particleEmitter(self.x, self.y, tg.radius, "lightning_beam", {tx=x-self.x, ty=y-self.y})
 		local freezeper
 		local spower
@@ -87,7 +82,6 @@ newTalent{
 		local fx = x
 		local fy = y
 		local affected = {}
-		local first = nil
 		local actor = game.level.map(x, y, Map.ACTOR)
 		--if not fx or not fy then return nil end
 		if nb > 1 and realdam>0 then
@@ -102,7 +96,6 @@ newTalent{
 			self:project({type="ball", selffire=false, x=x, y=y, radius=6, range=0}, x, y, function(bx, by)
 						local actor2 = game.level.map(bx, by, Map.ACTOR)
 						if actor2 and not affected[actor2] and self:reactionToward(actor2) < 0 then
-							print("[Lightning Eye] found possible actor", actor2.name, bx, by, "distance", core.fov.distance(x, y, bx, by))
 							affected[actor2] = true
 						end
 					end)
@@ -113,24 +106,19 @@ newTalent{
 			end
 			--affected[first] = nil
 			local possible_targets = table.listify(affected)
-			print("[Lightning Eye] Found targets:", #possible_targets)
 			for i = 2, nb do
 				if #possible_targets == 0 then break end
 				local act = rng.tableRemove(possible_targets)
 				targets[#targets+1] = act[1]
 			end
 
-			local sx, sy = self.x, self.y
-			for i, actor in ipairs(targets) do
+			for i, jump in ipairs(targets) do
 				local tgr = {type="beam", range=self:getTalentRange(t), selffire=false, talent=t, x=fx, y=fy}
-				print("[Lightning Eye] jumping from", fx, fy, "to", actor.x, actor.y)
 				local dam = final_damage
-				self:project(tgr, actor.x, actor.y, DamageType.LIGHTNING_DAZE, {dam=(dam - dam*(i/(nb+1)) ), daze=freezeper or 0, power_check = spower})
-				if core.shader.active() then game.level.map:particleEmitter(fx, fy, math.max(math.abs(actor.x-fx), math.abs(actor.y-fy)), "lightning_beam", {tx=actor.x-fx, ty=actor.y-fy}, {type="lightning"})
-				else game.level.map:particleEmitter(fx, fy, math.max(math.abs(actor.x-fx), math.abs(actor.y-fy)), "lightning_beam", {tx=actor.x-fx, ty=actor.y-fy})
+				self:project(tgr, jump.x, jump.y, DamageType.LIGHTNING_DAZE, {dam=(dam - dam*(i/(nb+1)) ), daze=freezeper or 0, power_check = spower})
+				if core.shader.active() then game.level.map:particleEmitter(fx, fy, math.max(math.abs(jump.x-fx), math.abs(jump.y-fy)), "lightning_beam", {tx=jump.x-fx, ty=jump.y-fy}, {type="lightning"})
+				else game.level.map:particleEmitter(fx, fy, math.max(math.abs(jump.x-fx), math.abs(jump.y-fy)), "lightning_beam", {tx=jump.x-fx, ty=jump.y-fy})
 				end
-
-				sx, sy = actor.x, actor.y
 			end
 		end
 
@@ -160,8 +148,8 @@ newTalent{
 		local crit = t.getBonusCrit(self, t)
 		local targets = t.getTargetCount(self, t)
 		return ([[Increases your critical chance with your lightning eyestalk by %d%%.
-		If your target survives, your lightning laser can hit up to %d additional targets up to 6 grids from original target, and will never hit the same one twice; nor will it hit you.
-		Each jump will do slightly less damage.]]):
+		If your Lightning Laser damages its target, it also arcs to up to %d other enemies within 6 tiles of that target, chosen at random and never the same one twice.
+		Each arc deals slightly less damage.]]):
 		format(crit,targets)
 	end,
 }
@@ -175,7 +163,7 @@ newTalent{
 	getFreezeper = function(self, t) return  math.floor(combatTalentScale(self,t, 30, 100)) end,
 	info = function(self, t)
 		local dur = t.getFreezeper(self, t)/15
-		return ([[Causes your Lightning Laser to daze enemies for up to %d turns. Daze chance increases with talent level and your Spellpower.]]):format(dur)
+		return ([[Your Lightning Laser can daze the enemies it hits, including those hit by its arcs, for up to %d turns. The chance increases with talent level and your Spellpower.]]):format(dur)
 	end,
 }
 

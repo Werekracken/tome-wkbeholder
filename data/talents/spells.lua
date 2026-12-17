@@ -1,81 +1,7 @@
-function setupSummon(self, m, x, y, no_control)
-	m.unused_stats = 0
-	m.unused_talents = 0
-	m.unused_generics = 0
-	m.unused_talents_types = 0
-	m.no_inventory_access = true
-	m.no_points_on_levelup = true
-	m.save_hotkeys = true
-	m.ai_state = m.ai_state or {}
-	m.ai_state.tactic_leash = 100
-	-- Try to use stored AI talents to preserve tweaking over multiple summons
-	m.ai_talents = self.stored_ai_talents and self.stored_ai_talents[m.name] or {}
-	local main_weapon = self:getInven("MAINHAND") and self:getInven("MAINHAND")[1]
-	m.life_regen = m.life_regen + (self:attr("nature_summon_regen") or 0)
-	m:attr("combat_apr", self:combatAPR(main_weapon))
-	m.inc_damage = table.clone(self.inc_damage, true)
-	m.resists_pen = table.clone(self.resists_pen, true)
-	m:attr("stun_immune", self:attr("stun_immune"))
-	m:attr("blind_immune", self:attr("blind_immune"))
-	m:attr("pin_immune", self:attr("pin_immune"))
-	m:attr("confusion_immune", self:attr("confusion_immune"))
-	m:attr("numbed", self:attr("numbed"))
-	if game.party:hasMember(self) then
-		local can_control = not no_control and self:knowTalent(self.T_SUMMON_CONTROL)
-
-		m.remove_from_party_on_death = true
-		game.party:addMember(m, {
-			control=can_control and "full" or "no",
-			type="summon",
-			title="Summon",
-			orders = {target=true, leash=true, anchor=true, talents=true},
-			on_control = function(self)
-				local summoner = self.summoner
-				self:setEffect(self.EFF_SUMMON_CONTROL, 1000, {incdur=summoner:callTalent(summoner.T_SUMMON_CONTROL, "lifetime"), res=summoner:callTalent(summoner.T_SUMMON_CONTROL, "DamReduc")})
-				self:hotkeyAutoTalents()
-			end,
-			on_uncontrol = function(self)
-				self:removeEffect(self.EFF_SUMMON_CONTROL)
-			end,
-		})
-	end
-	m:resolve() m:resolve(nil, true)
-	m:forceLevelup(self.level)
-	game.zone:addEntity(game.level, m, "actor", x, y)
-	game.level.map:particleEmitter(x, y, 1, "summon")
-
-	-- Summons never flee
-	m.ai_tactic = m.ai_tactic or {}
-	m.ai_tactic.escape = 0
-
-	local p = self:hasEffect(self.EFF_FRANTIC_SUMMONING)
-	if p then
-		p.dur = p.dur - 1
-		if p.dur <= 0 then self:removeEffect(self.EFF_FRANTIC_SUMMONING) end
-	end
-
-	if m.wild_gift_detonate and self:isTalentActive(self.T_MASTER_SUMMONER) and self:knowTalent(self.T_GRAND_ARRIVAL) then
-		local dt = self:getTalentFromId(m.wild_gift_detonate)
-		if dt.on_arrival then
-			dt.on_arrival(self, self:getTalentFromId(self.T_GRAND_ARRIVAL), m)
-		end
-	end
-
-	if m.wild_gift_detonate and self:isTalentActive(self.T_MASTER_SUMMONER) and self:knowTalent(self.T_NATURE_CYCLE) then
-		local t = self:getTalentFromId(self.T_NATURE_CYCLE)
-		for _, tid in ipairs{self.T_RAGE, self.T_DETONATE, self.T_WILD_SUMMON} do
-			if self.talents_cd[tid] and rng.percent(t.getChance(self, t)) then
-				self.talents_cd[tid] = self.talents_cd[tid] - t.getReduction(self, t)
-				if self.talents_cd[tid] <= 0 then self.talents_cd[tid] = nil end
-				self.changed = true
-			end
-		end
-	end
-
-	if self:knowTalent(self.T_BLIGHTED_SUMMONING) then m:incIncStat("mag", self:getMag()) end
-
-	self:attr("summoned_times", 1)
-end
+-- Use the game's own summon setup and damage descriptions, so they stay current
+-- with ToME updates.
+setupSummon = Talents.main_env.setupSummon
+damDesc = Talents.main_env.damDesc
 
 getEyeDelay = function(self)
 	local delay = -1
@@ -85,17 +11,8 @@ getEyeDelay = function(self)
 	end
 		return delay
 end
-damDesc = function(self, type, dam)
-	-- Increases damage
-	if self.inc_damage then
-		local inc = (self.inc_damage.all or 0) + (self.inc_damage[type] or 0)
-		dam = dam + (dam * inc / 100)
-	end
-	return dam
-end
 function combatStatTalentIntervalDamage(self,t, stat, min, max, stat_weight)
-	local stat_weight = stat_weight or 0.5
-	scaled_stat = self[stat](self)
+	stat_weight = stat_weight or 0.5
 	return self:rescaleDamage(min + (max - min)*((stat_weight * self[stat](self)/100) + (1 - stat_weight) * self:getTalentLevel(t)/6.5))
 end
 function combatTalentScale(self,t, low, high, power, add, shift, raw)
@@ -214,7 +131,6 @@ mage_stage_5 = function(self)
 	self:attr("size_category",1)
 	self:attr("avoid_pressure_traps",1)
 	self:attr("unused_talents",1)
-	self.max_life = self.max_life + self.level
 	self.true_moddable_tile_base = "beholder_phase_5.png"
 	self.closed_moddable_tile_base = "beholder_phase_5_closedeye.png"
 	if not self:isTalentActive(self.T_BEHOLDER_CLOAKING) then
@@ -304,7 +220,7 @@ function getGazeGrids(self, tid, dir, force_radius)
 	local t = Talents.talents_def[tid]
 	local tg = self:getTalentTarget(t)
 	if force_radius then tg.radius=force_radius end
-	if not dir then dir, _, _ = getGazeDirection(self) end
+	if not dir then dir = getGazeDirection(self) end
 	local x, y = util.dirToCoord(dir, self.x, self.y)
 	local grids = self:project(tg, self.x+x, self.y+y, function(px, py) return true end)
 	return grids
@@ -341,35 +257,26 @@ function getGazeDelta(self)
 	return dx, dy
 end
 
+local gaze_damtypes = {
+	MANADRAIN_GAZE = true, MANADRAIN_GAZE_PLUS = true,
+	PARALYZING_GAZE = true, PARALYZING_GAZE_PLUS = true,
+}
+
 --Gaze helper function
---Clears all gaze grids on current level for a given source actor
+--Removes every gaze area the given actor has on the current level
 --@param self source actor
-function purgeGazeGrids(self, type)
-		--set up a list of effect grids we want to purge
-		local kill_list_gs = {}
-		--if type ~= "manadrain" or type ~= "paralyzing" then print("Bad gaze type sent to purgeGazeGrids!") end
-
-		for i, eff in ipairs(game.level.map.effects) do
-			if (string.find(eff:getName(), "MANADRAIN_GAZE") or string.find(eff:getName(), "PARALYZING_GAZE")) and eff.src == self then
-				kill_list_gs[#kill_list_gs+1]=i
-			end
-			if string.find(eff:getName(), "LIFE_LEECH") and eff.src == self then
-				kill_list_ps[#kill_list_ps+1]=i
-			end
-		end
-
-		for i = #kill_list_gs, 1, -1 do --Run through the list in reverse as list order will be altered
-			table.remove(game.level.map.effects, kill_list_gs[i])
-		end
+function purgeGazeGrids(self)
+	-- Collect first: removeEffect changes the list we are walking.
+	local old = {}
+	for _, eff in ipairs(game.level.map.effects) do
+		if eff.src == self and gaze_damtypes[eff.damtype] then old[#old+1] = eff end
+	end
+	for _, eff in ipairs(old) do game.level.map:removeEffect(eff) end
 end
-		--table.removeFromList(game.level.map.effects, unpack(kill_list_gs))
 
 --Gaze helper function
---Clears all gaze grids on current level for a given source actor
---@param self source actor
+--Removes the Intensify Gaze particles on the current level
 function purgeGazeParticles(self, type)
-		--set up a list of effect grids we want to purge
-	local kill_list_gs = {}
 	--if type ~= "manadrain" or type ~= "paralyzing" then print("Bad gaze type sent to purgeGazeGrids!") end
 	for i, eff in ipairs(game.level.map.particles) do
 		if eff.def=="manadrain" or eff.def == "paralyzing_gaze+" then
@@ -381,12 +288,10 @@ end
 function handleDirectGaze(self, p, ret)
 	--Recover the target coordinated from an active Direct Gaze's data
 	if not ret and not self:isTalentActive(self.T_DIRECT_GAZE) then return nil end
-	local ret = ret or self.sustain_talents.T_DIRECT_GAZE
+	ret = ret or self.sustain_talents.T_DIRECT_GAZE
 	local tx, ty = ret.tg.x, ret.tg.y
-	local x, y = self.x, self.y
 	local dir = util.getDir(tx, ty, self.x, self.y)
 	--Now we run a failsafe, because sometimes the aimed cone doesn't actually include the target.
-	local found = false
 	local dirs = {
 		dir,
 		util.dirSides(dir, self.x, self.y)["left"],

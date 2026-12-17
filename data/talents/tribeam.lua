@@ -36,7 +36,7 @@ newTalent{
 		end
 		return false
 	end
-	if self.talents_cd[self.T_FLAME_LASER] or self.talents_cd[self.T_FROST_LASER] or self.talents_cd[self.T_LIGHTING_LASER] or self.talents_cd[self.T_DEATH_RAY] then
+	if self.talents_cd[self.T_FLAME_LASER] or self.talents_cd[self.T_FROST_LASER] or self.talents_cd[self.T_LIGHTNING_LASER] or self.talents_cd[self.T_DEATH_RAY] then
 		return true
 	else
 		if not silent  then
@@ -44,12 +44,10 @@ newTalent{
 		end
 		return false
 	end
-	return false end,
+	end,
 	action = function(self, t)
 		-- local current_effect = self:hasEffect(self.EFF_DRAINED_EYESTALKS)
 
-		local spower = t.getSpellPowerBoost(self, t)
-		local power = t.getPower(self, t)
 		-- if current_effect.power <= power then
 		-- 	self:removeEffect(self.EFF_DRAINED_EYESTALKS)
 		-- else
@@ -75,20 +73,17 @@ newTalent{
 			local r = self:getTalentFromId(self.T_BEHOLDER_FOCUS)
 			boost = r.get_bonus_crit(self,r)
 		end
-		local spellpowerboost=self.level
-		self:setEffect(self.EFF_DRAINED_CENTRAL_EYE, 20, {power=1,boost=boost}) --,spower=spellpowerboost})
+		self:setEffect(self.EFF_DRAINED_CENTRAL_EYE, t.getCentralEyeCooldown(self, t), {power=1,boost=boost})
 		-- self:setEffect(self.EFF_EMPOWERED_MAGIC, 10, {power=spower})
 		return true
 	end,
 	info = function(self, t)
-		local power = t.getPower(self, t)
 		local spower = t.getSpellPowerBoost(self, t)
 		local central_eye_cooldown = t.getCentralEyeCooldown(self, t)
-		return ([[Use the power of your central eye to restore all of your eyestalks from cooldown. Using this talent will render your central eye unusable for %d turns.
+		return ([[Draw on your central eye's power to instantly finish the cooldowns of your eyestalk lasers (Flame Laser, Frost Laser, Lightning Laser and Death Ray). Your central eye then closes for %d turns.
+		You can only use this while at least one of those lasers is on cooldown.
 
-			Also, when your central eye is closed, your spellpower is now boosted by %d.
-
-		The amount of fatigue reduced will increase with your Spellpower.]]):
+		Passive: whenever your central eye is closed, for any reason, your Spellpower is increased by %d. This bonus increases with your Spellpower.]]):
 		format(central_eye_cooldown, spower)
 	end,
 }
@@ -135,9 +130,8 @@ newTalent{
 	end,
 	info = function(self, t)
 		local heal = t.getHeal(self, t)
-		return ([[Uses the power of your central eye to heal you for %d life.
-		Also grants a regeneration effect for %d life every turn for 5 turns as you focus your central eye's healing energies inward.
-		The life healed will increase with your Spellpower.]]):
+		return ([[Use the power of your central eye to heal yourself for %d life, then regenerate %d life every turn for 5 turns as you focus its healing energies inward. Your central eye then closes for 5 turns.
+		The healing increases with your Spellpower, and the regeneration with your Magic.]]):
 		format(heal,5 + self:getMag() * 0.5)
 	end,
 }
@@ -253,7 +247,6 @@ newTalent{
 
 		if not x or not y then return nil end
 		local primary_target = game.level.map(x, y, Map.ACTOR)
-		local grids = nil
 		--print(primary_target.name)
 		--print(primary_target.dead)
 		self:project(tg, x, y, DamageType.FIRE, damagefire)
@@ -303,10 +296,9 @@ newTalent{
 		end
 		local damage = t.getDamage(self, t)
 		local radius = t.arcane_radius(self, t)
-		return ([[Using your central eye's power reserves, fires all three of your elemental eyestalks at your target.
-		This talent will cause %d fire, %d cold, and %d lightning damage in a beam and if the primary target is killed will cause an explosion of %d arcane damage within radius %d.
-		Using this talent will render your central eye unusable for 8 turns.
-		The range will increase with your talent level and the explosion will increase in radius and power with your Spellpower.]]):
+		return ([[Using your central eye's power reserves, fire your flame, frost and lightning eyestalks together in a beam, dealing %d fire, %d cold and %d lightning damage (three quarters of each laser's damage). If the primary target dies, it explodes for %d arcane damage within radius %d.
+		Your central eye then closes for 8 turns.
+		The range and explosion radius increase with talent level, and the explosion damage with your Spellpower.]]):
 		format(damDesc(self, DamageType.FIRE, damagefire),damDesc(self, DamageType.COLD, damagefrost),damDesc(self, DamageType.LIGHTNING, damagelightning),damDesc(self, DamageType.ARCANE, damage),radius)
 	end,
 }

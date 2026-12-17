@@ -19,15 +19,12 @@
 
 base_size = 32
 
-local base_w = engine.Map.tile_w
-local base_h = engine.Map.tile_h
 local first = true
-local nb = 50
 
 return { blend_mode=core.particles.BLEND_ADDITIVE, generator = function()
 
 	--local bx = math.floor(x / engine.Map.tile_w)
-	--local by = math.floor(y / engine.Map.tile_h) 
+	--local by = math.floor(y / engine.Map.tile_h)
 
 	return {
 		trail = 0,

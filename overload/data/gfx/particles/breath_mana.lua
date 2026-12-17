@@ -18,11 +18,10 @@
 -- darkgod@te4.org
 
 local nb = 12
-local dir = 0
 local spread = spread or 55/2
 local radius = radius or 6
 
-dir = math.deg(math.atan2(ty, tx))
+local dir = math.deg(math.atan2(ty, tx))
 
 return { generator = function()
 	local sradius = (radius + 0.5) * (engine.Map.tile_w + engine.Map.tile_h) / 2
@@ -31,7 +30,6 @@ return { generator = function()
 	local r = 0
 	local x = r * math.cos(a)
 	local y = r * math.sin(a)
-	local static = rng.percent(40)
 	local vel = sradius * ((24 - nb * 1.4) / 24) / 12
 
 	return {

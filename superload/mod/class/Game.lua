@@ -12,3 +12,5 @@ function _M:changeLevelReal(lev, zone, params)
 		self.player:callTalent("T_PARALYZING_GAZE", "drawGaze")
 	end
 end
+
+return _M

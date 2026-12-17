@@ -53,9 +53,7 @@ newTalent{
 		local final_damage = self:spellCrit(t.getDamage(self, t))
 		self.combat_spellcrit = self.combat_spellcrit - critboost
 		if not x or not y then return nil end
-		local grids = nil
-
-		grids = self:project(tg, x, y, DamageType.DARKNESS, final_damage/4)
+		local grids = self:project(tg, x, y, DamageType.DARKNESS, final_damage/4)
 		self:project(tg, x, y, DamageType.ARCANE, final_damage*3/4)
 		local _ _, x, y = self:canProject(tg, x, y)
 
@@ -64,10 +62,11 @@ newTalent{
 		if self:knowTalent(self.T_BEHOLDER_DISINTEGRATE) then
 			local z = self:getTalentFromId(self.T_BEHOLDER_DISINTEGRATE)
 			local killper = z.getKillChance(self,z)
-			for x, yy in pairs(grids) do
-				for y, _ in pairs(grids[x]) do
-					local a = game.level.map(x, y, Map.ACTOR)
-					if a and a:canBe("instakill") then
+			for gx, ys in pairs(grids) do
+				for gy, _ in pairs(ys) do
+					local a = game.level.map(gx, gy, Map.ACTOR)
+					-- Rares and above can only be disintegrated below 20% life.
+					if a and (a.rank < 3.2 or a.life < a.max_life * 0.2) and self:reactionToward(a) < 0 and a:canBe("instakill") then
 						if rng.percent(killper) then
 							if not a.dead then a:die(self) end
 						end
@@ -113,7 +112,8 @@ newTalent{
 	getKillChance = function(self, t) return  math.floor(combatTalentScale(self,t, 10, 50)) end,
 	info = function(self, t)
 		local kill = t.getKillChance(self, t)
-		return ([[Causes your Death Ray to have a %d%% percent chance of killing targets outright, if they are susceptible to instant death spells.]]):
+		return ([[Causes your Death Ray to have a %d%% chance to kill enemies outright, unless they are immune to instant death.
+		Rare and stronger creatures can only be killed this way when below 20%% of their maximum life.]]):
 		format(kill)
 	end,
 }

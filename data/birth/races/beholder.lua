@@ -31,8 +31,8 @@ newBirthDescriptor{
 	name = "Beholder",
 	desc = {
 		"Beholders resemble floating orbs of flesh with large mouths, a single central eye, and lots of smaller eyestalks on top with deadly magical powers.",
-		"Instead of gaining category points as they level, they must absorb energy to grow.",
-		"They have access to special eye abilities, but cannot wear most equipment.",
+		"They grow by absorbing the energy of arcane items, which makes them tougher. Mage Eyes must also grow before they can unlock their tri-beam and death-eye talent trees.",
+		"They cannot wear body armour, cloaks, belts, gloves or boots, but can wear up to eight rings.",
 		"#GOLD#Stat modifiers:",
 		"#LIGHT_BLUE# * -2 Strength, +2 Dexterity, +0 Constitution",
 		"#LIGHT_BLUE# * +3 Magic, +4 Willpower, +2 Cunning",
@@ -159,7 +159,16 @@ if writhe_def then
 		self.descriptor.race = real_race
 	end
 
-	writhe_def.copy.class_start_check = new_start
+	-- Writhing Ones get the Cults tentacles tree, so remove our tentacle-combat tree for them.
+	-- unlearnTalentType would only lock it (false), leaving it in the list to be unlocked again.
+	writhe_def.copy.class_start_check = function(self)
+		new_start(self)
+		if self.descriptor.race == "Beholder" then
+			self.talents_types["technique/tentacle-combat"] = nil
+			if self.talents_types_mastery then self.talents_types_mastery["technique/tentacle-combat"] = nil end
+			self.changed = true
+		end
+	end
 	coe_def.copy.class_start_check = new_start
 end
 

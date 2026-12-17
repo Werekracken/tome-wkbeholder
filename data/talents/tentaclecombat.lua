@@ -1,6 +1,8 @@
+local Object = require "mod.class.Object"
+
 function getTentacle(self)
 	local combat = {
-		talented = "tentacle",
+		talented = "tentacles",
 		sound = {"actions/melee", pitch=0.6, vol=1.2}, sound_miss = {"actions/melee", pitch=0.6, vol=1.2},
 		name = "Tentacles",
 		wil_attack = true,
@@ -92,7 +94,6 @@ newTalent{
 		end end
 
 		-- Randomly pick a target
-		local tg = {type="hit", range=1, talent=t}
 		for i = 1, targnum do
 			if #tgts <= 0 then break end
 			local a, id = rng.table(tgts)
@@ -102,12 +103,12 @@ newTalent{
 			print("[TENTACLE ATTACK] attacking with Tentacle Slap")
 			--self.use_psi_combat = true
 			local s, h = self:attackTargetWith(a, weapon, nil, 1)
+			self:breakStealth()
 			--self.use_psi_combat = false
 			speed = math.max(speed or 0, s)
 			hit = hit or h
 			if hit and not sound then sound = weapon.sound
 			elseif not hit and not sound_miss then sound_miss = weapon.sound_miss end
-			if not weapon.no_stealth_break then break_stealth = true end
 			self:breakStepUp()
 
 		end
@@ -120,11 +121,6 @@ newTalent{
 		return true
 	end,
 	info = function(self, t)
-		local weapon_damage = getTentacle(self).dam
-		local weapon_range = getTentacle(self).dam * getTentacle(self).damrange
-		local weapon_atk = getTentacle(self).atk
-		local weapon_apr = getTentacle(self).apr
-		local weapon_crit = getTentacle(self).physcrit
 		return ([[You passively strike a foe each turn if able. This attack will avoid hitting dazed or sleeping targets.]]):format()
 	end,
 }
@@ -151,24 +147,14 @@ newTalent{
 	info = function(self, t)
 		local damage = t.getDamage(self, t)
 		local inc = t.getPercentInc(self, t)
-		local weapon_damage = getTentacle(self).dam
-		local weapon_range = getTentacle(self).dam * getTentacle(self).damrange
-		local weapon_atk = getTentacle(self).atk
-		local weapon_apr = getTentacle(self).apr
-		local weapon_crit = getTentacle(self).physcrit
+		local weapon_desc = Object:descCombat(self, {combat=getTentacle(self)}, {}, "combat")
 		return ([[You passively use a tentacle to strike a foe each turn if able. This attack will avoid hitting dazed or sleeping targets.
 		Increases Physical Power by %d, and increases weapon damage by %d%% when using your tentacles.
 		The base power, Accuracy, Armour penetration, and critical strike chance of the weapon will scale with your Spellpower.
 
-		Current Tentacle Slap Stats
-		Base Power: %0.2f - %0.2f
-		Uses Stats: 30%% Mag, 30%% Wil
-		Damage Type: Physical
-		Accuracy is based on willpower for this weapon.
-		Accuracy Bonus: +%d
-		Armour Penetration: +%d
-		Physical Crit. Chance: +%d]]):
-		format(damage, 100*inc, weapon_damage, weapon_range, weapon_atk, weapon_apr, weapon_crit)
+		Current tentacle stats:
+		%s]]):
+		format(damage, 100*inc, tostring(weapon_desc))
 	end,
 }
 
@@ -202,9 +188,13 @@ newTalent{
 			else
 				game.logSeen(target, "%s resists the disarm!", target.name:capitalize())
 			end
-			target:pull(self.x, self.y, tg.range)
+			if target:canBe("knockback") then
+				target:pull(self.x, self.y, tg.range)
+			else
+				game.logSeen(target, "%s resists the pull!", target:getName():capitalize())
+			end
 			local acc_id = self:addTemporaryValue("combat_atk", 100)
-			local speed, hit = self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
+			self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
 			self:removeTemporaryValue("combat_atk", acc_id)
 		end
 		return true
@@ -214,7 +204,7 @@ newTalent{
 		local damage = t.getDamage(self, t)
 		local attack = t.getAttack(self, t)
 		local range = self:getTalentRange(t)
-		return ([[Strike and disarm your target from up to %d squares away for %d%% tentacle damage and a disarm duration of %d turns. If the attack hits, you attempt to drag your neutralized target next to you.
+		return ([[Strike and disarm your target from up to %d tiles away for %d%% tentacle damage and a disarm duration of %d turns. If the attack hits, you attempt to drag your neutralized target next to you.
 
 		Disarm chance increases with your accuracy.
 		Learning this talent increases your accuracy with your tentacles by %d.]]):format(range, damage* 100,duration,attack)
@@ -252,7 +242,7 @@ newTalent{
 		until is_corner_blocked or not lx or not ly or game.level.map:checkAllEntities(lx, ly, "block_move", self)
 		if not tx or not ty or core.fov.distance(x, y, tx, ty) >= 2 then return nil end
 
-		local speed, hit = self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
+		local _, hit = self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
 		if hit then
 			local ox, oy = self.x, self.y
 			self:move(tx, ty, true)
@@ -274,11 +264,9 @@ newTalent{
 		local damage =t.getDamage(self, t)
 		local pdamage =t.getPosionDamage(self, t)
 		local peffect = t.getPosionEffect(self, t)
-		local range = self:getTalentRange(t)
 		return ([[Assail your foe with a terrible, spiny tentacle. Attack for %d%% tentacle damage and infect your target with a toxin that deals %0.2f nature damage each turn for 6 turns while reducing healing by %d%%. With a successful hit, you also pull yourself into close combat range with your foe, cutting off escape routes.
 		The poison damage and bonus physical damage scale with your Spellpower.
-
-		Spiny Tentacles also produce a second tentacle attack from your Use Tentacles skill for %d physical damage.]]):format(damage* 100,range,pdamage/6,peffect,project)
+		Learning this talent also makes all your tentacle attacks deal %d extra physical damage.]]):format(damage* 100,pdamage/6,peffect,project)
 	end,
 }
 
@@ -299,7 +287,7 @@ newTalent{
 		local damage =t.getDamage(self, t)
 		local damagecrit =t.getDamageCrit(self, t)
 		return ([[Give your tentacle strikes %d burst damage on hit (radius 1) and %d burst damage on crit (radius 2).
-		The type of damage done is randomly chosen between physical and the element type for each eye mastery that is active.
+		Each burst's damage type is chosen at random from physical and the damage types of your active eye masteries.
 		The bonus damage scales with your Spellpower.]]):format(damage,damagecrit)
 	end,
 }

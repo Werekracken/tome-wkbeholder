@@ -15,36 +15,24 @@ class:bindHook("ToME:load", function(self, data)
 	--ActorTalents:loadDefinition("/data-wkbeholder/talents-redefine.lua")--Nifty little way to reconfigure a few talents here and there courtesy of Hackem_Muche
 
 	DamageType:loadDefinition("data-wkbeholder/damage_types.lua")
-	Combat.weapon_talents.tentacle = ActorTalents.T_TENTACLE_MASTERY
+	-- "tentacles" matches the Cults DLC, so Mutated Hand and Tentacle Mastery share
+	-- one training slot and the DLC does not add its own tentacle hit to our slaps.
+	Combat:addCombatTraining("tentacles", "T_TENTACLE_MASTERY")
 
-	--SUPER NAUGHTY MANABURN DAMAGE RESIST!!!
-	DamageType.dam_def[DamageType.MANABURN].projector = function(src, x, y, type, dam)
+	-- Central Eye talents give manaburn_resist, which reduces Manaburn before the
+	-- game's own projector drains resources and deals the arcane damage.
+	local base_manaburn = DamageType.dam_def[DamageType.MANABURN].projector
+	DamageType.dam_def[DamageType.MANABURN].projector = function(src, x, y, dtype, dam, state)
 		local target = game.level.map(x, y, Map.ACTOR)
-		if target then
-			local protect = math.min((target:attr("manaburn_resist") or 0 )/100,1)
-
-			local mana = dam *(1-protect)
-			local vim = dam*(1-protect) / 2
-			local positive = dam*(1-protect) / 4
-			local negative = dam*(1-protect) / 4
-
-			mana = math.min(target:getMana(), mana)
-			vim = math.min(target:getVim(), vim)
-			positive = math.min(target:getPositive(), positive)
-			negative = math.min(target:getNegative(), negative)
-
-			target:incMana(-mana)
-			target:incVim(-vim)
-			target:incPositive(-positive)
-			target:incNegative(-negative)
-
-			local dam = math.max(mana, vim * 2, positive * 4, negative * 4)
-			if protect>0 and protect<1 and dam>0 then
-				game.logSeen(target, "#PURPLE#%s is protected from %d manaburn damage!", target.name:capitalize(),dam /(1-protect)-dam)
+		local protect = target and math.min((target:attr("manaburn_resist") or 0) / 100, 1) or 0
+		if protect > 0 and type(dam) == "number" then
+			local blocked = dam * protect
+			dam = dam - blocked
+			if blocked >= 1 then
+				game.logSeen(target, "#PURPLE#%s is protected from %d manaburn damage!", target:getName():capitalize(), blocked)
 			end
-			return DamageType:get(DamageType.ARCANE).projector(src, x, y, DamageType.ARCANE, dam)
 		end
-		return 0
+		return base_manaburn(src, x, y, dtype, dam, state)
 	end
 
 	--Add parameters to particular talents for Gaze Mastery (Paralyzing Gaze)
@@ -83,10 +71,8 @@ class:bindHook("Actor:postUseTalent", function(self, data)
 	if data.t.is_spell and self:hasEffect(self.EFF_DRAINED_BY_THE_GAZE) and not self:attr("talent_reuse") and not (data.t.mode == "sustained" and self:isTalentActive(data.t.id)) then
 		local p = self:hasEffect(self.EFF_DRAINED_BY_THE_GAZE)
 
-			p.src.__project_source = p.src.sustain_talents.T_DRAINING_GAZE.effect
 			local dam_crit = p.src:spellCrit(p.dam_retribution)
-			local realdam = DamageType:get(DamageType.PURE_MANADRAIN).projector(p.src, self.x, self.y, DamageType.PURE_MANADRAIN, {dam=dam_crit})
-			p.src.__project_source = nil
+			DamageType:get(DamageType.PURE_MANADRAIN).projector(p.src, self.x, self.y, DamageType.PURE_MANADRAIN, {dam=dam_crit})
 
 			local mana_gained = p.src:callTalent(p.src.T_DRAINING_GAZE, "getManaGain")
 
