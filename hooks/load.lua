@@ -15,7 +15,9 @@ class:bindHook("ToME:load", function(self, data)
 	--ActorTalents:loadDefinition("/data-wkbeholder/talents-redefine.lua")--Nifty little way to reconfigure a few talents here and there courtesy of Hackem_Muche
 
 	DamageType:loadDefinition("data-wkbeholder/damage_types.lua")
-	Combat.weapon_talents.tentacle = ActorTalents.T_TENTACLE_MASTERY
+	-- "tentacles" matches the Cults DLC, so Mutated Hand and Tentacle Mastery share
+	-- one training slot and the DLC does not add its own tentacle hit to our slaps.
+	Combat:addCombatTraining("tentacles", "T_TENTACLE_MASTERY")
 
 	-- Central Eye talents give manaburn_resist, which reduces Manaburn before the
 	-- game's own projector drains resources and deals the arcane damage.

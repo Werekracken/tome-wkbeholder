@@ -1,6 +1,8 @@
+local Object = require "mod.class.Object"
+
 function getTentacle(self)
 	local combat = {
-		talented = "tentacle",
+		talented = "tentacles",
 		sound = {"actions/melee", pitch=0.6, vol=1.2}, sound_miss = {"actions/melee", pitch=0.6, vol=1.2},
 		name = "Tentacles",
 		wil_attack = true,
@@ -145,24 +147,14 @@ newTalent{
 	info = function(self, t)
 		local damage = t.getDamage(self, t)
 		local inc = t.getPercentInc(self, t)
-		local weapon_damage = getTentacle(self).dam
-		local weapon_range = getTentacle(self).dam * getTentacle(self).damrange
-		local weapon_atk = getTentacle(self).atk
-		local weapon_apr = getTentacle(self).apr
-		local weapon_crit = getTentacle(self).physcrit
+		local weapon_desc = Object:descCombat(self, {combat=getTentacle(self)}, {}, "combat")
 		return ([[You passively use a tentacle to strike a foe each turn if able. This attack will avoid hitting dazed or sleeping targets.
 		Increases Physical Power by %d, and increases weapon damage by %d%% when using your tentacles.
 		The base power, Accuracy, Armour penetration, and critical strike chance of the weapon will scale with your Spellpower.
 
-		Current Tentacle Slap Stats
-		Base Power: %0.2f - %0.2f
-		Uses Stats: 30%% Mag, 30%% Wil
-		Damage Type: Physical
-		Accuracy is based on willpower for this weapon.
-		Accuracy Bonus: +%d
-		Armour Penetration: +%d
-		Physical Crit. Chance: +%d]]):
-		format(damage, 100*inc, weapon_damage, weapon_range, weapon_atk, weapon_apr, weapon_crit)
+		Current tentacle stats:
+		%s]]):
+		format(damage, 100*inc, tostring(weapon_desc))
 	end,
 }
 
@@ -196,7 +188,11 @@ newTalent{
 			else
 				game.logSeen(target, "%s resists the disarm!", target.name:capitalize())
 			end
-			target:pull(self.x, self.y, tg.range)
+			if target:canBe("knockback") then
+				target:pull(self.x, self.y, tg.range)
+			else
+				game.logSeen(target, "%s resists the pull!", target:getName():capitalize())
+			end
 			local acc_id = self:addTemporaryValue("combat_atk", 100)
 			self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
 			self:removeTemporaryValue("combat_atk", acc_id)
