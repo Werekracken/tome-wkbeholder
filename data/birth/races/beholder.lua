@@ -31,7 +31,7 @@ newBirthDescriptor{
 	name = "Beholder",
 	desc = {
 		"Beholders resemble floating orbs of flesh with large mouths, a single central eye, and lots of smaller eyestalks on top with deadly magical powers.",
-		"They grow by absorbing the energy of arcane items, which makes them tougher and unlocks new talent trees.",
+		"They grow by absorbing the energy of arcane items, which makes them tougher. Mage Eyes must also grow before they can unlock their tri-beam and death-eye talent trees.",
 		"They cannot wear body armour, cloaks, belts, gloves or boots, but can wear up to eight rings.",
 		"#GOLD#Stat modifiers:",
 		"#LIGHT_BLUE# * -2 Strength, +2 Dexterity, +0 Constitution",
