@@ -87,18 +87,3 @@ files["overload/data/gfx/particles/"] = {
     "rm", "rM", "gm", "gM", "bm", "bM", "am", "aM",
   },
 }
-
--- These superloads replace whole base-game functions with copies of them, so
--- they keep the base code's shadowed and unused locals; edits stay minimal so
--- the copies can still be compared with upstream. The Minimalist copy also sets
--- game.tooltip_x/y as the base game does.
-files["superload/mod/class/uiset/Minimalist.lua"] = {
-  globals = { "game" },
-  ignore = { "211", "421", "431", "432" },
-}
-files["superload/engine/Target.lua"] = {
-  ignore = { "211" },
-}
-files["superload/mod/class/Actor.lua"] = {
-  ignore = { "411", "421" },
-}

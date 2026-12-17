@@ -55,9 +55,7 @@ function _M:realDisplay(dispx, dispy)
 
 		self.target.entity = nil
 
-		local ox, oy = self.display_x, self.display_y
 		local sx, sy = game.level.map._map:getScroll()
-		local stop_x, stop_y = self.target_type.start_x, self.target_type.start_y
 		local stop_radius_x, stop_radius_y = self.target_type.start_x, self.target_type.start_y
 
 		sx = sx + game.level.map.display_x

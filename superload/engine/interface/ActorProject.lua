@@ -8,7 +8,6 @@ function _M:project(t, x, y, damtype, dam, particles)
 	t = Target:getType(t)
 	if t.type then
 		if t.type:find("eye") and not game.target.active then
-			print("setting")
 			t.type="cone"
 			t.cone = t.eye
 			t.cone_angle = t.eye_angle or 55
