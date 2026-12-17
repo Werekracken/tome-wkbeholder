@@ -83,7 +83,7 @@ newEffect{
 
 newEffect{
 	name = "EGGED", image = "talents/freeze.png",
-	desc = "Eggy",
+	desc = "Egg",
 	long_desc = function(self, eff) return ("The target is in an egg and will hatch shortly!") end,
 	type = "other",
 	subtype = "other",
@@ -170,8 +170,8 @@ newEffect{
 newEffect{
 	name = "DRAINED_BY_THE_GAZE",
 	desc = "Drained by the Gaze",
-	long_desc = function(self, eff) return ("The target's spellcasting is stricken for %d turns, suffering a %d%% chance of spell failure as well as being victim to a magical backlash. On activating a spell, whether succeeding or not, the target will suffer %d arcane damage and a cooldown increase of %d%% to that spell."):
-	format(eff.dur, eff.magic_disruption, eff.dam_retribution, eff.power*100) end,
+	long_desc = function(self, eff) return ("The target's spellcasting is disrupted for %d turns: its spells have a %d%% chance to fail, and whenever it uses a spell, whether or not it fails, it suffers a backlash of up to %d arcane damage and that spell's cooldown is increased by %d%%."):
+	format(eff.dur, eff.magic_disruption, eff.dam_retribution, (eff.power-1)*100) end,
 	type = "mental",
 	subtype = {gaze = true},
 	status = "detrimental",
@@ -209,7 +209,7 @@ newEffect{
 newEffect{
 	name = "BEHELD_BY_THE_GAZE",
 	desc = "Beheld by the Gaze",
-	long_desc = function(self, eff) return ("The target incurs the wrath of the beholder's central eye, granting the beholder a +%d bonus to crit damage against it"):
+	long_desc = function(self, eff) return ("The target is within the beholder's gaze, so the beholder's critical hits deal +%d%% critical damage to it."):
 	format(eff.power) end,
 	type = "other",
 	-- no_remove = true,
@@ -377,13 +377,13 @@ newEffect{
 newEffect{
 	name = "TEMPORAL_SWAP", image = "talents/yeek_will.png",
 	desc = "Temporal Swap",
-	long_desc = function(self, eff) return ("The target has been swapped for a temporal alternate who is allied to %s."):format(eff.src.name:capitalize()) end,
+	long_desc = function(self, eff) return ("The target has been swapped for a version of itself from another timeline that is allied to %s. When the effect ends, the original returns."):format(eff.src.name:capitalize()) end,
 	type = "mental",
 	subtype = { dominate=true },
 	status = "detrimental",
 	parameters = { },
 	on_gain = function(self, err) return "#Target# is swapped for a temporal alternate.", _t"+Temporal Swap" end,
-	on_lose = function(self, err) return _t"#Target# is free from the domination.", _t"-Temporal Swap" end,
+	on_lose = function(self, err) return _t"#Target# returns to its own timeline.", _t"-Temporal Swap" end,
 	activate = function(self, eff)
 		self:setTarget() -- clear ai target
 		eff.old_faction = self.faction

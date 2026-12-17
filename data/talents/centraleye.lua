@@ -261,16 +261,17 @@ newTalent{
 		local dam_retribution = t.getRetributionDamage(self, t)
 		local radius = t.true_range(self,t)
 		local mana_gain = t.getManaGain(self,t)
-		local cooldown_penalty = (1+t.getCooldownPenalty(self, t))*100
+		local cooldown_penalty = t.getCooldownPenalty(self, t)*100
 		local spell_failure = t.getSpellFailure(self,t)
-		return ([[Project a size %d cone of anti-magic energy from your central eye that interrupts spellcasting, causing up to %d manaburn damage per turn to all enemy targets in the area as you drain mana, vim, paradox, or positive and negative energy, and an additional %d manaburn damage to any target casting a spell. Spells affected will suffer a %d%% chance to be disrupted, and they will also have their cooldown multiplied by %d%%.
+		return ([[Project a cone of anti-magic from your central eye, radius %d, in the direction you are facing. Each turn, enemies in the cone:
+		- are drained of up to %d mana (or the equivalent vim, positive or negative energy, or are filled with paradox), taking arcane damage equal to what was drained. Enemies with none of these resources take no damage.
+		- have a %d%% chance for their spells to fail.
+		- suffer a backlash whenever they use a spell, whether or not it fails: they are drained for up to %d more arcane damage, and that spell's cooldown is increased by %d%%.
+		You regain up to %0.2f mana for each enemy drained and for each backlash.
 
-		The beholder will regenerate %0.2f mana for each enemy and ability affected in this fashion.
-
-		The gaze will persist (in the direction you are facing) only so long as your central eye remains open. When closing your central eye, the gaze will be inactive until it opens again. You can only fire this attack in one of the basic 8 directions of movement. Damage will increase with Spellpower.
-
-		Each point in central eye talents also reduces mana lost from manaburn by 2%%.]]):
-		format(radius, dam_base, dam_retribution, spell_failure, cooldown_penalty, mana_gain)
+		The gaze turns as you move, and only works while your central eye is open. Use Direct Gaze to keep it on one target. The damage increases with your Spellpower.
+		Each talent point in the central-eye tree makes you 2%% resistant to manaburn.]]):
+		format(radius, dam_base, spell_failure, dam_retribution, cooldown_penalty, mana_gain)
 	end,
 }
 
@@ -334,17 +335,17 @@ newTalent{
 		fake.rank = 3; local rt3, rc3 = self.TextRank(fake)
 		fake.rank = 3.2; local rt5, rc5 = self.TextRank(fake)
 		fake.rank = 3.5; local rt7, rc7 = self.TextRank(fake)
-		return ([[Gaze across alternate timelines to find a version of your target that is allied to you, then swap them through to this reality for %s turns (based on your Willpower).
-		When the effect ends the temporal waveform collapses, sending your ally safely back to their own timeline and returning your enemy to this timeline.
-		Targets with ranks at or above rare must be below 80%% of their maximum life to be replaced.
-		This effect cannot be saved against but checks instakill immunity.
+		return ([[Gaze across alternate timelines to find a version of your target that is allied to you, and swap it into this reality.
+		#GOLD#For %s turns (based on your Willpower), the target becomes friendly and fights on your side.#LAST# It acts on its own; you cannot control it.
+		When the effect ends, the timelines snap back and the original, hostile creature returns.
+		There is no saving throw, but creatures immune to instant death cannot be swapped, nor can summons or creatures with a master. Rare and stronger creatures must be below 80%% of their maximum life.
 
-		You may only swap creatures of the following rank %s%s#LAST# or lower.
-		At level 3 up to rank %s%s#LAST#.
-		At level 5 up to rank %s%s#LAST#.
-		At level 7 up to rank %s%s#LAST#.
+		You can swap creatures of rank %s%s#LAST# or lower.
+		At talent level 3, up to rank %s%s#LAST#.
+		At talent level 5, up to rank %s%s#LAST#.
+		At talent level 7, up to rank %s%s#LAST#.
 
-		Each point in central eye talents also reduces mana lost from manaburn by 2%%.]]):format(t.getduration(self), rc0, rt0, rc3, rt3, rc5, rt5, rc7, rt7)
+		Each talent point in the central-eye tree makes you 2%% resistant to manaburn.]]):format(t.getduration(self), rc0, rt0, rc3, rt3, rc5, rt5, rc7, rt7)
 	end,
 }
 
@@ -362,9 +363,9 @@ newTalent{
 	on_unlearn = function(self, t) self:attr("manaburn_resist",-2) end,
 	info = function(self, t)
 		local boost =t.get_bonus_crit(self,t)
-		return ([[Your central eye allows you to focus clearly on your targets. Increases your critical power by %d%% on all targets within your gaze.
-		This value will increase with your Spellpower.
-		Each point in central eye talents also reduces mana lost from manaburn by 2%%.]]):format(boost)
+		return ([[Your central eye lets you focus clearly on your targets. Your critical hits deal +%d%% critical damage to enemies within your gaze.
+		This bonus increases with your Spellpower.
+		Each talent point in the central-eye tree makes you 2%% resistant to manaburn.]]):format(boost)
 	end,
 }
 
@@ -456,14 +457,9 @@ newTalent{
 		local dur = t.getDuration(self, t)
 		local eye_cooldown = t.getEyeCooldown(self, t)
 		local silence_dur = t.getSilenceDuration(self, t)
-		local stun_resist_pen = t.getResistPenetration(self,t)*100
-		local projectile_slow = t.getProjectileSlow(self, t)
-		return ([[Intensify your gaze, evoking an enhanced effect according to whichever gaze is active. After %d turns, your eye will be exhausted and will close for %d turns.
+		return ([[Intensify your Draining Gaze for %d turns, so that it also silences the enemies in it for %d turns (a mental save resists).
+		Afterwards, your central eye is exhausted and closes for %d turns.
 
-		Draining Gaze: The gaze will silence targets for %d turns.
-
-		Each point in central eye talents also reduces mana lost from manaburn by 2%%.]]):format(dur, eye_cooldown, silence_dur, stun_resist_pen, projectile_slow)
-		-- Took this next line out of the description because there is no stand alone Paralyzing Gaze. WK 2021/05/08
-			--Paralyzing Gaze: Targets within the gaze have their global speed as well as their stun/confusion/sleep/paralysis resistances reduced by %d%%. Also, all projectiles in the area will be slowed by %d%%.
+		Each talent point in the central-eye tree makes you 2%% resistant to manaburn.]]):format(dur, silence_dur, eye_cooldown)
 	end,
 }
