@@ -65,7 +65,7 @@ newTalent{
 			for gx, ys in pairs(grids) do
 				for gy, _ in pairs(ys) do
 					local a = game.level.map(gx, gy, Map.ACTOR)
-					if a and a:canBe("instakill") then
+					if a and self:reactionToward(a) < 0 and a:canBe("instakill") then
 						if rng.percent(killper) then
 							if not a.dead then a:die(self) end
 						end
