@@ -19,6 +19,6 @@
 
 return [[Welcome #LIGHT_GREEN#@name@#WHITE#.
 
-You have been sent to investigate the magical energies released from the spellblaze, but your ship has crash landed.
+You have been sent to investigate the magical energies released by the Spellblaze, but your ship has crash landed.
 
 You emerge from your life-pod weakened and need to feed.]]

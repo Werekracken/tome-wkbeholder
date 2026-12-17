@@ -31,8 +31,8 @@ newBirthDescriptor{
 	name = "Beholder",
 	desc = {
 		"Beholders resemble floating orbs of flesh with large mouths, a single central eye, and lots of smaller eyestalks on top with deadly magical powers.",
-		"Instead of gaining category points as they level, they must absorb energy to grow.",
-		"They have access to special eye abilities, but cannot wear most equipment.",
+		"They grow by absorbing the energy of arcane items, which makes them tougher and unlocks new talent trees.",
+		"They cannot wear body armour, cloaks, belts, gloves or boots, but can wear up to eight rings.",
 		"#GOLD#Stat modifiers:",
 		"#LIGHT_BLUE# * -2 Strength, +2 Dexterity, +0 Constitution",
 		"#LIGHT_BLUE# * +3 Magic, +4 Willpower, +2 Cunning",

@@ -21,7 +21,7 @@ newBirthDescriptor{
 	name = "Mage Eye",
 	desc = {
 		"Mage eyes focus on harnessing the powers of their eyestalks.",
-		"This caste of beholder can absorb power from arcane objects.",
+		"They fire elemental lasers from their eyestalks and project an anti-magic gaze from their central eye.",
 		"#GOLD#Stat modifiers:",
 		"#LIGHT_BLUE# * +0 Strength, +0 Dexterity, +0 Constitution",
 		"#LIGHT_BLUE# * +6 Magic, +3 Willpower, +0 Cunning",

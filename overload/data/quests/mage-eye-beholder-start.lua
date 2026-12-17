@@ -21,7 +21,7 @@ name = "Crash Landing"
 desc = function(self, who)
 	local desc = {}
 	desc[#desc+1] = "Your colony has sent you on a mission to investigate a recently detected burst of magical energy in this area of space.\n"
-	desc[#desc+1] = "You unfortunately have crash landed on this planet and need to regain your powers by draining magical items.\n"
+	desc[#desc+1] = "You unfortunately have crash landed on this planet and need to regain your powers by draining magical items with your Absorb Magic talent.\n"
 
 	--desc[#desc+1] = ("\nCurrent growth points: #LIGHT_GREEN#%0.2f#WHITE#."):format(who.growth_points)
 
@@ -35,27 +35,30 @@ desc = function(self, who)
 		desc[#desc+1] = "\nCurrent growth stage: #LIGHT_GREEN#2#WHITE#."
 		desc[#desc+1] = ("\nCurrent growth points: #LIGHT_GREEN#%0.2f#WHITE#."):format(who.growth_points)
 		desc[#desc+1] = ("\nGrowth points needed for next stage: #LIGHT_GREEN#%d#WHITE#."):format(who.growth_curve[2])
-		desc[#desc+1] = "\nTotal growth bonuses: #GOLD#+1 life rating(retroactive), +10% armor hardiness, +3 armor, +20% blindness resistance, +50 max air, +10% movement speed, +2 infravision#WHITE#."
+		desc[#desc+1] = "\nTotal growth bonuses: #GOLD#+1 life rating (retroactive), +10% armor hardiness, +3 armor, +20% blindness resistance, +50 max air, +10% movement speed, +2 infravision#WHITE#."
 	end
 	if who.growth_stage == 3 then
 		desc[#desc+1] = "\nCurrent growth stage: #LIGHT_GREEN#3#WHITE#."
 		desc[#desc+1] = ("\nCurrent growth points: #LIGHT_GREEN#%0.2f#WHITE#."):format(who.growth_points)
 		desc[#desc+1] = ("\nGrowth points needed for next stage: #LIGHT_GREEN#%d#WHITE#."):format(who.growth_curve[3])
-		desc[#desc+1] = "\nTotal growth bonuses: #GOLD#+2 life rating(retroactive), +20% armor hardiness, +6 armor, +40% blindness resistance, +100 max air, +20% movement speed, +4 infravision, size: Medium#WHITE#."
-		desc[#desc+1] = "\n#GOLD#+1 class points."
+		desc[#desc+1] = "\nTotal growth bonuses: #GOLD#+2 life rating (retroactive), +20% armor hardiness, +6 armor, +40% blindness resistance, +100 max air, +20% movement speed, +4 infravision, size: Medium#WHITE#."
+		desc[#desc+1] = "\n#GOLD#+1 class point."
+		desc[#desc+1] = "#GOLD#Mage Eyes can now learn the tri-beam talent tree."
 	end
 	if who.growth_stage == 4 then
 		desc[#desc+1] = "\nCurrent growth stage: #LIGHT_GREEN#4#WHITE#."
 		desc[#desc+1] = ("\nCurrent growth points: #LIGHT_GREEN#%0.2f#WHITE#."):format(who.growth_points)
 		desc[#desc+1] = ("\nGrowth points needed for next stage: #LIGHT_GREEN#%d#WHITE#."):format(who.growth_curve[4])
-		desc[#desc+1] = "\nTotal growth bonuses: #GOLD#+3 life rating(retroactive), +30% armor hardiness, +9 armor, +60% blindness resistance, +150 max air, +30% movement speed, +6 infravision, size: Big#WHITE#."
-		desc[#desc+1] = "\n#GOLD#+1 class points."
+		desc[#desc+1] = "\nTotal growth bonuses: #GOLD#+3 life rating (retroactive), +30% armor hardiness, +9 armor, +60% blindness resistance, +150 max air, +30% movement speed, +6 infravision, size: Big#WHITE#."
+		desc[#desc+1] = "\n#GOLD#+1 class point."
+		desc[#desc+1] = "#GOLD#Mage Eyes can now learn the tri-beam talent tree."
 	end
 	if who.growth_stage == 5 then
 		desc[#desc+1] = "\nCurrent growth stage: #LIGHT_GREEN#5#WHITE#."
 		desc[#desc+1] = "\nYou have grown as large as you can."
-		desc[#desc+1] = "\nTotal growth bonuses: #GOLD#+4 life rating(retroactive), +40% armor hardiness, +12 armor, +80% blindness resistance, underwater breathing, +35% movement speed, +8 infravision, size: Huge#WHITE#."
+		desc[#desc+1] = "\nTotal growth bonuses: #GOLD#+4 life rating (retroactive), +40% armor hardiness, +12 armor, +80% blindness resistance, no need to breathe, avoids pressure traps, +35% movement speed, +8 infravision, size: Huge#WHITE#."
 		desc[#desc+1] = "\n#GOLD#+2 class points."
+		desc[#desc+1] = "#GOLD#Mage Eyes can now learn the tri-beam and death-eye talent trees."
 	end
 	return table.concat(desc, "\n")
 end

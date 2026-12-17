@@ -25,7 +25,7 @@ newTalent{
 		return math.floor(5 + self:getTalentLevel(t) * 1.5)
 	end,
 	info = function(self, t)
-		return ([[Improves your handling of arcane forces, increasing mana regen by %0.2f and spellpower by %d]]):format(self:getTalentLevelRaw(t) * .15,3 * self:getTalentLevelRaw(t))
+		return ([[Improves your handling of arcane forces, increasing your mana regeneration by %0.2f per turn and your Spellpower by %d.]]):format(self:getTalentLevelRaw(t) * .15,3 * self:getTalentLevelRaw(t))
 	end,
 }
 
@@ -83,10 +83,10 @@ newTalent{
 	info = function(self, t)
 		local chance = t.getCancelDamageChance(self, t)
 		local range = t.getPhaseRange(self,t)
-		return ([[You exist partly out of this plane, increasing resist all and defense by +%d when phased.
-			While sustained, %d%% chance to phase within radius %d and prevent half the damage when you are hit.
-			This phasing only occurs for hits over 15%% of your max life.
-			This chance scales with your Spellpower and cannot occur more than once per turn.]]):format(self:getTalentLevelRaw(t) * 3, chance,range)
+		return ([[You exist partly outside this plane.
+			While sustained, whenever you take damage you have a %d%% chance to take only half of it. If that hit was for at least 15%% of your maximum life, you also phase to a random spot within %d tiles (at most once per turn).
+			Whenever you teleport, for any reason, you gain +%d%% to all resistances and +%d Defense for 5 turns, even when this talent is not sustained.
+			The chance increases with your Spellpower.]]):format(chance, range, self:getTalentLevelRaw(t) * 3, self:getTalentLevelRaw(t) * 3)
 	end,
 }
 
@@ -187,8 +187,8 @@ newTalent{
 		local range = self:getTalentRadius(t)
 		local duration = t.getDuration(self, t)
 		local chance = t.getChance(self, t)
-		return ([[Panic your enemies within range %d for %d turns.
-		Anyone who fails to make a mental save against your Spellpower has a %d%% chance each turn of trying to run away from you.]]):format(range, duration, chance)
+		return ([[Panic your enemies within radius %d for %d turns.
+		Each enemy that fails a mental save against your Spellpower has a %d%% chance each turn to try to run away from you.]]):format(range, duration, chance)
 	end,
 }
 
@@ -291,8 +291,8 @@ newTalent{
 	info = function(self, t)
 		local count = t.getSummonCount(self, t)
 		local dur = t.getSummonDuration(self,t)
-		return ([[Call on your beholderkin pets to fight by your side.
-		Summons up to %d beholderkin to your side for %d turns.]]):format(count,dur)
+		return ([[Call up to %d beholderkin to fight by your side for %d turns. They hatch from eggs after a turn.
+		When a beholderkin is killed, it explodes, dealing slime damage to enemies around it.]]):format(count,dur)
 	end,
 }
 
@@ -365,7 +365,8 @@ newTalent{
 		return true
 	end,
 	info = function(self, t)
-		return ([[Wrap your tentacles around yourself and cloak yourself as a human.]])
+		return ([[Wrap your tentacles around yourself and disguise yourself as a human.
+		While active, you look human and are treated as a member of the Allied Kingdoms (the Kruk Pride in the orc campaign, and the Fearscape in the demon campaign), so they are not hostile to you. Your summons change sides with you.]])
 	end,
 }
 
@@ -417,8 +418,16 @@ newTalent{
 		return true
 	end,
 	info = function(self, t)
-		return ([[You can draw the arcane energy out of arcane powered items and use it to hasten your development.
-		You can only drain items whose material level is at least your growth stage.]])
+		local stage = self.growth_stage or 1
+		local next_stage = self.growth_curve and self.growth_curve[stage]
+		local progress = next_stage and ("Growth points: %0.1f of the %d needed for the next stage."):format(self.growth_points or 0, next_stage) or "You have grown as large as you can."
+		return ([[Draw the arcane energy out of an arcane-powered item in your inventory, destroying it, and use that energy to grow.
+		You can only absorb items whose tier is at least your growth stage. Items of the same tier as your growth stage give half as much growth.
+		Rare items give several times as much growth, and unique items more still.
+
+		Current growth stage: %d.
+		%s
+		Your growth bonuses are listed in the Crash Landing quest.]]):format(stage, progress)
 	end,
 }
 
@@ -467,10 +476,8 @@ newTalent{
 		end
 	end,
 	info = function(self, t)
-		return ([[For up to %d turns, direct your gaze upon a target. The beholder's gaze abilities, if active, will be centred on the chosen target.
-
-			For every 5 points in Central Eye and gaze talents, the cooldown will be reduced, and the maximum duration increased by 1.
-			]])
+		return ([[For up to %d turns, point your active gaze at a chosen target, so the gaze follows it instead of the direction you are facing. This ends early if the target dies or your gaze stops.
+		For every 5 talent points in the central-eye tree, the duration increases by 1 turn and the cooldown decreases by 1 turn.]])
 		:format(t.getDuration(self, t))
 	end,
 }

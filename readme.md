@@ -18,7 +18,7 @@ Nekarcos's Quality of Life 07: Visible Size Categories addon is recommended in c
 
 ## Beholder race
 
-Beholders resemble floating orbs of flesh with large mouths, a single central eye, and lots of smaller eyestalks on top with deadly magical powers. Instead of gaining category points as they level, they must absorb energy from arcane items to grow. They cannot wear most equipment, but have lots of tentacles and eyes.
+Beholders resemble floating orbs of flesh with large mouths, a single central eye, and lots of smaller eyestalks on top with deadly magical powers. They grow by absorbing the energy of arcane items, which makes them tougher and unlocks new talent trees. They cannot wear body armour, cloaks, belts, gloves or boots, but can wear up to eight rings.
 
 -2 Strength, +2 Dexterity, +0 Constitution, +3 Magic, +4 Willpower, +2 Cunning
 +10% Lightning, Fire, and Cold resist
