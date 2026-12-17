@@ -112,7 +112,7 @@ newTalent{
 	getKillChance = function(self, t) return  math.floor(combatTalentScale(self,t, 10, 50)) end,
 	info = function(self, t)
 		local kill = t.getKillChance(self, t)
-		return ([[Causes your Death Ray to have a %d%% percent chance of killing targets outright, if they are susceptible to instant death spells.
+		return ([[Causes your Death Ray to have a %d%% chance to kill enemies outright, unless they are immune to instant death.
 		Rare and stronger creatures can only be killed this way when below 20%% of their maximum life.]]):
 		format(kill)
 	end,

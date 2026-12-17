@@ -204,7 +204,7 @@ newTalent{
 		local damage = t.getDamage(self, t)
 		local attack = t.getAttack(self, t)
 		local range = self:getTalentRange(t)
-		return ([[Strike and disarm your target from up to %d squares away for %d%% tentacle damage and a disarm duration of %d turns. If the attack hits, you attempt to drag your neutralized target next to you.
+		return ([[Strike and disarm your target from up to %d tiles away for %d%% tentacle damage and a disarm duration of %d turns. If the attack hits, you attempt to drag your neutralized target next to you.
 
 		Disarm chance increases with your accuracy.
 		Learning this talent increases your accuracy with your tentacles by %d.]]):format(range, damage* 100,duration,attack)
@@ -266,8 +266,7 @@ newTalent{
 		local peffect = t.getPosionEffect(self, t)
 		return ([[Assail your foe with a terrible, spiny tentacle. Attack for %d%% tentacle damage and infect your target with a toxin that deals %0.2f nature damage each turn for 6 turns while reducing healing by %d%%. With a successful hit, you also pull yourself into close combat range with your foe, cutting off escape routes.
 		The poison damage and bonus physical damage scale with your Spellpower.
-
-		Spiny Tentacles also produce a second tentacle attack from your Use Tentacles skill for %d physical damage.]]):format(damage* 100,pdamage/6,peffect,project)
+		Learning this talent also makes all your tentacle attacks deal %d extra physical damage.]]):format(damage* 100,pdamage/6,peffect,project)
 	end,
 }
 
@@ -288,7 +287,7 @@ newTalent{
 		local damage =t.getDamage(self, t)
 		local damagecrit =t.getDamageCrit(self, t)
 		return ([[Give your tentacle strikes %d burst damage on hit (radius 1) and %d burst damage on crit (radius 2).
-		The type of damage done is randomly chosen between physical and the element type for each eye mastery that is active.
+		Each burst's damage type is chosen at random from physical and the damage types of your active eye masteries.
 		The bonus damage scales with your Spellpower.]]):format(damage,damagecrit)
 	end,
 }

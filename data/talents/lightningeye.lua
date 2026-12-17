@@ -148,8 +148,8 @@ newTalent{
 		local crit = t.getBonusCrit(self, t)
 		local targets = t.getTargetCount(self, t)
 		return ([[Increases your critical chance with your lightning eyestalk by %d%%.
-		If your target survives, your lightning laser can hit up to %d additional targets up to 6 grids from original target, and will never hit the same one twice; nor will it hit you.
-		Each jump will do slightly less damage.]]):
+		If your Lightning Laser damages its target, it also arcs to up to %d other enemies within 6 tiles of that target, chosen at random and never the same one twice.
+		Each arc deals slightly less damage.]]):
 		format(crit,targets)
 	end,
 }
@@ -163,7 +163,7 @@ newTalent{
 	getFreezeper = function(self, t) return  math.floor(combatTalentScale(self,t, 30, 100)) end,
 	info = function(self, t)
 		local dur = t.getFreezeper(self, t)/15
-		return ([[Causes your Lightning Laser to daze enemies for up to %d turns. Daze chance increases with talent level and your Spellpower.]]):format(dur)
+		return ([[Your Lightning Laser can daze the enemies it hits, including those hit by its arcs, for up to %d turns. The chance increases with talent level and your Spellpower.]]):format(dur)
 	end,
 }
 

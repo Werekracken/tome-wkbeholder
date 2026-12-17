@@ -116,7 +116,7 @@ newTalent{
 		local splash = t.getBonusSplash(self, t)
 		local radius = t.getRadiusBonus(self, t)
 		return ([[Increases your critical chance with your fire eyestalk by %d%%.
-		Your flame laser will cause %d%% percent splash damage within %d radius of your target.]]):
+		Your flame laser will deal %d%% splash damage within radius %d of your target.]]):
 		format(crit,splash,radius)
 	end,
 }
@@ -137,7 +137,7 @@ newTalent{
 	info = function(self, t)
 		local burn = t.getBonusBurn(self, t)
 		return ([[Causes your Flame Laser to burn victims for %d%% of the original damage over 4 turns.
-		Reduces self inflicted fire damage by %d%%]]):
+		Reduces fire damage you deal to yourself by %d%%.]]):
 		format(burn,self:getTalentLevelRaw(t) * 18)
 	end,
 }

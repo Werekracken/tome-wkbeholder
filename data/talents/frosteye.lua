@@ -132,7 +132,7 @@ newTalent{
 	getFreezeper = function(self, t) return  math.floor(combatTalentScale(self,t, 30, 100)) end,
 	info = function(self, t)
 		local dur = t.getFreezeper(self, t)/15
-		return ([[Causes your Frost Laser to freeze enemies for up to %d turns. Freeze chance increases with talent level and your Spellpower.]]):format(dur)
+		return ([[Your Frost Laser can freeze the enemies it hits for up to %d turns. The chance increases with talent level and your Spellpower.]]):format(dur)
 	end,
 }
 
