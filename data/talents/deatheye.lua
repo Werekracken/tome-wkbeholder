@@ -65,7 +65,8 @@ newTalent{
 			for gx, ys in pairs(grids) do
 				for gy, _ in pairs(ys) do
 					local a = game.level.map(gx, gy, Map.ACTOR)
-					if a and self:reactionToward(a) < 0 and a:canBe("instakill") then
+					-- Rares and above can only be disintegrated below 20% life.
+					if a and (a.rank < 3.2 or a.life < a.max_life * 0.2) and self:reactionToward(a) < 0 and a:canBe("instakill") then
 						if rng.percent(killper) then
 							if not a.dead then a:die(self) end
 						end
@@ -111,7 +112,8 @@ newTalent{
 	getKillChance = function(self, t) return  math.floor(combatTalentScale(self,t, 10, 50)) end,
 	info = function(self, t)
 		local kill = t.getKillChance(self, t)
-		return ([[Causes your Death Ray to have a %d%% percent chance of killing targets outright, if they are susceptible to instant death spells.]]):
+		return ([[Causes your Death Ray to have a %d%% percent chance of killing targets outright, if they are susceptible to instant death spells.
+		Rare and stronger creatures can only be killed this way when below 20%% of their maximum life.]]):
 		format(kill)
 	end,
 }
