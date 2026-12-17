@@ -101,6 +101,7 @@ newTalent{
 			print("[TENTACLE ATTACK] attacking with Tentacle Slap")
 			--self.use_psi_combat = true
 			local s, h = self:attackTargetWith(a, weapon, nil, 1)
+			self:breakStealth()
 			--self.use_psi_combat = false
 			speed = math.max(speed or 0, s)
 			hit = hit or h

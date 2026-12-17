@@ -96,7 +96,6 @@ newTalent{
 			self:project({type="ball", selffire=false, x=x, y=y, radius=6, range=0}, x, y, function(bx, by)
 						local actor2 = game.level.map(bx, by, Map.ACTOR)
 						if actor2 and not affected[actor2] and self:reactionToward(actor2) < 0 then
-							print("[Lightning Eye] found possible actor", actor2.name, bx, by, "distance", core.fov.distance(x, y, bx, by))
 							affected[actor2] = true
 						end
 					end)
@@ -107,7 +106,6 @@ newTalent{
 			end
 			--affected[first] = nil
 			local possible_targets = table.listify(affected)
-			print("[Lightning Eye] Found targets:", #possible_targets)
 			for i = 2, nb do
 				if #possible_targets == 0 then break end
 				local act = rng.tableRemove(possible_targets)
@@ -116,7 +114,6 @@ newTalent{
 
 			for i, jump in ipairs(targets) do
 				local tgr = {type="beam", range=self:getTalentRange(t), selffire=false, talent=t, x=fx, y=fy}
-				print("[Lightning Eye] jumping from", fx, fy, "to", jump.x, jump.y)
 				local dam = final_damage
 				self:project(tgr, jump.x, jump.y, DamageType.LIGHTNING_DAZE, {dam=(dam - dam*(i/(nb+1)) ), daze=freezeper or 0, power_check = spower})
 				if core.shader.active() then game.level.map:particleEmitter(fx, fy, math.max(math.abs(jump.x-fx), math.abs(jump.y-fy)), "lightning_beam", {tx=jump.x-fx, ty=jump.y-fy}, {type="lightning"})
