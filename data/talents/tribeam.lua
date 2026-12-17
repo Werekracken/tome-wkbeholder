@@ -36,7 +36,7 @@ newTalent{
 		end
 		return false
 	end
-	if self.talents_cd[self.T_FLAME_LASER] or self.talents_cd[self.T_FROST_LASER] or self.talents_cd[self.T_LIGHTING_LASER] or self.talents_cd[self.T_DEATH_RAY] then
+	if self.talents_cd[self.T_FLAME_LASER] or self.talents_cd[self.T_FROST_LASER] or self.talents_cd[self.T_LIGHTNING_LASER] or self.talents_cd[self.T_DEATH_RAY] then
 		return true
 	else
 		if not silent  then
