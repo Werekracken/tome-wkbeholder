@@ -185,7 +185,7 @@ newTalent{
 		if self:isTalentActive(self.T_INTENSIFY_GAZE) then
 			local ip = self.sustain_talents["T_INTENSIFY_GAZE"]
 
-			ip.effect_intense = game.level.map:addEffect(self, eff_x, eff_y, 2, engine.DamageType.MANADRAIN_GAZE_PLUS, {dam=dam,dur=1,power_check=self:combatSpellpower()},1, dir, self:getTalentTarget(t).eye_angle or 55, {type="manadrain", only_one = false}, nil, 0, 0)
+			ip.effect_intense = game.level.map:addEffect(self, eff_x, eff_y, 2, engine.DamageType.MANADRAIN_GAZE_PLUS, {dam=dam,dur=self:callTalent(self.T_INTENSIFY_GAZE, "getSilenceDuration"),power_check=self:combatSpellpower()},1, dir, self:getTalentTarget(t).eye_angle or 55, {type="manadrain", only_one = false}, nil, 0, 0)
 
 			ip.effect_intense.grids = grids
 
@@ -296,7 +296,7 @@ newTalent{
 	end,
 	swapCheck = function(self, t, target)
 		if target.summoner == self then game.logPlayer(self, "You cannot swap creatures you summoned.") return nil end
-		if target.summoner_time or target.summoner then game.logPlayer(self, "You cannot swap a creature which has an expiration time or a master.") return nil end
+		if target.summon_time or target.summoner then game.logPlayer(self, "You cannot swap a creature which has an expiration time or a master.") return nil end
 		if not t.allowedRank(self, t, target.rank) then local ranktext, rankcolor = target:TextRank() game.logPlayer(self, "You cannot swap a creature of this rank (%s%s#LAST#).", rankcolor, ranktext) return nil end
 		return true
 	end,
@@ -308,6 +308,7 @@ newTalent{
 		if not x or not y then return nil end
 		if not target or target.dead or target == self then return end
 		if game.party:hasMember(target) then return end
+		if not t.swapCheck(self, t, target) then return end
 		if target.instakill_immune and target.instakill_immune >= 1 then  -- We special case this instead of letting the canBe check waste the talent because instakill is at present always binary
 			game.logSeen(target, "%s is immune to this effect!", target.name:capitalize())
 			return
@@ -318,6 +319,7 @@ newTalent{
 		end
 		self:project(tg, x, y, function(px, py)
 			local victim = game.level.map(px, py, Map.ACTOR)
+			if not victim then return end
 			if victim:canBe("instakill") then
 				victim:setEffect(victim.EFF_TEMPORAL_SWAP, t.getduration(self), {src=self})
 			else
