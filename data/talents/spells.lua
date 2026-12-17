@@ -95,7 +95,6 @@ damDesc = function(self, type, dam)
 end
 function combatStatTalentIntervalDamage(self,t, stat, min, max, stat_weight)
 	local stat_weight = stat_weight or 0.5
-	scaled_stat = self[stat](self)
 	return self:rescaleDamage(min + (max - min)*((stat_weight * self[stat](self)/100) + (1 - stat_weight) * self:getTalentLevel(t)/6.5))
 end
 function combatTalentScale(self,t, low, high, power, add, shift, raw)
@@ -304,7 +303,7 @@ function getGazeGrids(self, tid, dir, force_radius)
 	local t = Talents.talents_def[tid]
 	local tg = self:getTalentTarget(t)
 	if force_radius then tg.radius=force_radius end
-	if not dir then dir, _, _ = getGazeDirection(self) end
+	if not dir then dir = getGazeDirection(self) end
 	local x, y = util.dirToCoord(dir, self.x, self.y)
 	local grids = self:project(tg, self.x+x, self.y+y, function(px, py) return true end)
 	return grids
@@ -352,9 +351,6 @@ function purgeGazeGrids(self, type)
 		for i, eff in ipairs(game.level.map.effects) do
 			if (string.find(eff:getName(), "MANADRAIN_GAZE") or string.find(eff:getName(), "PARALYZING_GAZE")) and eff.src == self then
 				kill_list_gs[#kill_list_gs+1]=i
-			end
-			if string.find(eff:getName(), "LIFE_LEECH") and eff.src == self then
-				kill_list_ps[#kill_list_ps+1]=i
 			end
 		end
 

@@ -310,6 +310,7 @@ newTalent{
 	is_spell=true,
 	activate = function(self, who)
 		self.old_faction_cloak = self.faction
+		local new_faction
 		if self.descriptor.world == "Orcs" then
 			new_faction = "kruk-pride"
 		elseif self.descriptor.world == "Demons" then

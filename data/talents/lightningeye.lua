@@ -67,11 +67,7 @@ newTalent{
 			current_hp=a.life+ (-a.die_at or 0)
 		end
 		local realdam = DamageType:get(DamageType.LIGHTNING).projector(self, x, y, DamageType.LIGHTNING, final_damage)
-		print(lightning)
-		print(current_hp)
-		print(realdam)
 		realdam = math.min(realdam,current_hp)
-		print(realdam)
 		game.level.map:particleEmitter(self.x, self.y, tg.radius, "lightning_beam", {tx=x-self.x, ty=y-self.y})
 		local freezeper
 		local spower

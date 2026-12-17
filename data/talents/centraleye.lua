@@ -100,7 +100,7 @@ newTalent{
 		local dam = t.getDamage(self, t)
 		local dam_retribution = t.getRetributionDamage(self, t)
 
-		local grids = getGazeGrids(self, _, d)
+		local grids = getGazeGrids(self)
 		if not grids then return end
 
 		--Enemy spellcasters cannot evade our gaze by trapping us in ice! This is fun.

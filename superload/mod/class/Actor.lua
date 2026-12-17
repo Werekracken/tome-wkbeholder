@@ -37,33 +37,6 @@ function _M:useEnergy(val)
 	end
 end
 
-function _M:getVisible(self, type, foes_only)
-	local seen = {}
-	if self:hasEffect(self.EFF_ARCANE_EYE) then
-		local eff = self:hasEffect(self.EFF_ARCANE_EYE)
-		local map = game.level.map
-
-		core.fov.calc_circle(
-			eff.x, eff.y, game.level.map.w, game.level.map.h, eff.radius,
-			function(_, x, y) if map:checkAllEntities(x, y, "block_sight", self) then return true end end,
-			function(_, x, y)
-				local tg = game.level.map(x, y, type)
-				if type == game.level.map.ACTOR then
-					if tg and (foes_only and self:reactionToward(actor) < 0) and self:canSee(actor) and game.level.map.seens(x, y) then
-						seen[#seen + 1] = {x=x,y=y,actor=actor}
-					end
-				else
-				end
-			end,
-		nil)
-	end
-	return seen
-end
-
--- function _M:isVisible(self, viewer)
--- 	local seens = viewer:getVisible()
--- end
-
 function _M:getTalentCooldown(t)
 	if not t.cooldown then return end
 	local cd = t.cooldown
@@ -98,7 +71,7 @@ function _M:getTalentCooldown(t)
 
 	--terrified cooldown increase effect
 	local eff = self:hasEffect(self.EFF_TERRIFIED)
-	if eff and not self:attr("talent_reuse") and not (t.fixed_cooldown or base) then
+	if eff and not self:attr("talent_reuse") and not t.fixed_cooldown then
 		cd = math.ceil(cd * (1 + eff.cooldownPower))
 	end
 
