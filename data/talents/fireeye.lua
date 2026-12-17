@@ -66,7 +66,6 @@ newTalent{
 			splash = r2.getBonusSplash(self,r2) * final_damage/100
 		end
 		if not x or not y then return nil end
-		local grids = nil
 		local burnper  = 0
 		if self:knowTalent(self.T_BLAST_BEAM) then
 			local z = self:getTalentFromId(self.T_BLAST_BEAM)
@@ -83,7 +82,7 @@ newTalent{
 			-- end
 		end
 
-		grids = self:project(tg, x, y, DamageType.FLAMELASER, {damage=final_damage,splash=splash,radius = tg.radius,friendlyfire=true,explosion=explode, burn = burnper})
+		self:project(tg, x, y, DamageType.FLAMELASER, {damage=final_damage,splash=splash,radius = tg.radius,friendlyfire=true,explosion=explode, burn = burnper})
 		local _ _, x, y = self:canProject(tg, x, y)
 
 		game.level.map:particleEmitter(self.x, self.y, tg.radius, "firelaser", {tx=x-self.x, ty=y-self.y})

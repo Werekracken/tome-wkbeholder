@@ -28,8 +28,8 @@ ray.size = math.sqrt(tx*tx+ty*ty)
 -- Populate the beam based on the forks
 return { generator = function()
 	local a = ray.dir
-	
-	local ra =  (a + (rng.chance(2) and math.rad(-90) or math.rad(90))) 
+
+	local ra =  (a + (rng.chance(2) and math.rad(-90) or math.rad(90)))
 	local r = rng.range(1, ray.size-32)
 	local rr = rng.float(1, engine.Map.tile_w * 1.20)
 	local vel = rng.float(1.2, 6)

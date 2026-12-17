@@ -12,7 +12,7 @@ getEyeDelay = function(self)
 		return delay
 end
 function combatStatTalentIntervalDamage(self,t, stat, min, max, stat_weight)
-	local stat_weight = stat_weight or 0.5
+	stat_weight = stat_weight or 0.5
 	return self:rescaleDamage(min + (max - min)*((stat_weight * self[stat](self)/100) + (1 - stat_weight) * self:getTalentLevel(t)/6.5))
 end
 function combatTalentScale(self,t, low, high, power, add, shift, raw)
@@ -282,8 +282,6 @@ end
 --Clears all gaze grids on current level for a given source actor
 --@param self source actor
 function purgeGazeParticles(self, type)
-		--set up a list of effect grids we want to purge
-	local kill_list_gs = {}
 	--if type ~= "manadrain" or type ~= "paralyzing" then print("Bad gaze type sent to purgeGazeGrids!") end
 	for i, eff in ipairs(game.level.map.particles) do
 		if eff.def=="manadrain" or eff.def == "paralyzing_gaze+" then
@@ -295,12 +293,10 @@ end
 function handleDirectGaze(self, p, ret)
 	--Recover the target coordinated from an active Direct Gaze's data
 	if not ret and not self:isTalentActive(self.T_DIRECT_GAZE) then return nil end
-	local ret = ret or self.sustain_talents.T_DIRECT_GAZE
+	ret = ret or self.sustain_talents.T_DIRECT_GAZE
 	local tx, ty = ret.tg.x, ret.tg.y
-	local x, y = self.x, self.y
 	local dir = util.getDir(tx, ty, self.x, self.y)
 	--Now we run a failsafe, because sometimes the aimed cone doesn't actually include the target.
-	local found = false
 	local dirs = {
 		dir,
 		util.dirSides(dir, self.x, self.y)["left"],

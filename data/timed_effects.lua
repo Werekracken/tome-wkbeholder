@@ -1,5 +1,4 @@
 local Entity = require "engine.Entity"
-local Particles = require "engine.Particles"
 
 local checkInGaze = function(self, eff)
 	local p = eff.src.sustain_talents.T_PARALYZING_GAZE or eff.src.sustain_talents.T_DRAINING_GAZE or nil
@@ -10,9 +9,9 @@ local checkInGaze = function(self, eff)
 
 	if not eff_def then
 		return nil
-	elseif not p then --do nothing, leaving in_gaze as false
-	elseif eff_def.gaze and eff_def.gaze ~= p.name then --do nothing, leaving in_gaze as false
-	else
+	end
+	-- in_gaze stays false without an active gaze, or when this effect belongs to another gaze.
+	if p and not (eff_def.gaze and eff_def.gaze ~= p.name) then
 		for px, ys in pairs((p.effect and p.effect.grids or {})) do
 			if self.x == px then
 				for py, _ in pairs(ys) do

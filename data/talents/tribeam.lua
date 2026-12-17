@@ -44,12 +44,10 @@ newTalent{
 		end
 		return false
 	end
-	return false end,
+	end,
 	action = function(self, t)
 		-- local current_effect = self:hasEffect(self.EFF_DRAINED_EYESTALKS)
 
-		local spower = t.getSpellPowerBoost(self, t)
-		local power = t.getPower(self, t)
 		-- if current_effect.power <= power then
 		-- 	self:removeEffect(self.EFF_DRAINED_EYESTALKS)
 		-- else
@@ -75,13 +73,11 @@ newTalent{
 			local r = self:getTalentFromId(self.T_BEHOLDER_FOCUS)
 			boost = r.get_bonus_crit(self,r)
 		end
-		local spellpowerboost=self.level
 		self:setEffect(self.EFF_DRAINED_CENTRAL_EYE, 20, {power=1,boost=boost}) --,spower=spellpowerboost})
 		-- self:setEffect(self.EFF_EMPOWERED_MAGIC, 10, {power=spower})
 		return true
 	end,
 	info = function(self, t)
-		local power = t.getPower(self, t)
 		local spower = t.getSpellPowerBoost(self, t)
 		local central_eye_cooldown = t.getCentralEyeCooldown(self, t)
 		return ([[Use the power of your central eye to restore all of your eyestalks from cooldown. Using this talent will render your central eye unusable for %d turns.
@@ -253,7 +249,6 @@ newTalent{
 
 		if not x or not y then return nil end
 		local primary_target = game.level.map(x, y, Map.ACTOR)
-		local grids = nil
 		--print(primary_target.name)
 		--print(primary_target.dead)
 		self:project(tg, x, y, DamageType.FIRE, damagefire)

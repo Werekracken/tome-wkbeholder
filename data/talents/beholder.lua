@@ -265,14 +265,11 @@ newTalent{
 					--[Talents.T_KINETIC_AURA]={base=1, every=5, max=5},
 					--[Talents.T_CHARGED_AURA]={base=1, every=5, max=5},
 				},
-				on_die = function(self)
-					if self.life<=0 then
-						local tg = {type="ball", range=0, selffire=false, friendlyfire=false, radius=2}
-						local tx, ty, target = self:getTarget(tg)
-						self:project(tg, self.x, self.y, DamageType.SLIME, self:spellCrit(self:combatTalentSpellDamage("T_GOLEM_BEAM", 1, 20)))
-						--print("test")
-						--print(self.life)
-						game.level.map:particleEmitter(self.x, self.y, 1, "slime")
+				on_die = function(summon)
+					if summon.life<=0 then
+						local burst = {type="ball", range=0, selffire=false, friendlyfire=false, radius=2}
+						summon:project(burst, summon.x, summon.y, DamageType.SLIME, summon:spellCrit(summon:combatTalentSpellDamage("T_GOLEM_BEAM", 1, 20)))
+						game.level.map:particleEmitter(summon.x, summon.y, 1, "slime")
 						game.log("The beholderkin explodes!")
 					end
 				end,

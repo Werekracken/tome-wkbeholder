@@ -38,11 +38,11 @@ class:bindHook("ToME:load", function(self, data)
 			target:incPositive(-positive)
 			target:incNegative(-negative)
 
-			local dam = math.max(mana, vim * 2, positive * 4, negative * 4)
-			if protect>0 and protect<1 and dam>0 then
-				game.logSeen(target, "#PURPLE#%s is protected from %d manaburn damage!", target.name:capitalize(),dam /(1-protect)-dam)
+			local drained = math.max(mana, vim * 2, positive * 4, negative * 4)
+			if protect>0 and protect<1 and drained>0 then
+				game.logSeen(target, "#PURPLE#%s is protected from %d manaburn damage!", target.name:capitalize(),drained /(1-protect)-drained)
 			end
-			return DamageType:get(DamageType.ARCANE).projector(src, x, y, DamageType.ARCANE, dam)
+			return DamageType:get(DamageType.ARCANE).projector(src, x, y, DamageType.ARCANE, drained)
 		end
 		return 0
 	end
@@ -85,7 +85,7 @@ class:bindHook("Actor:postUseTalent", function(self, data)
 
 			p.src.__project_source = p.src.sustain_talents.T_DRAINING_GAZE.effect
 			local dam_crit = p.src:spellCrit(p.dam_retribution)
-			local realdam = DamageType:get(DamageType.PURE_MANADRAIN).projector(p.src, self.x, self.y, DamageType.PURE_MANADRAIN, {dam=dam_crit})
+			DamageType:get(DamageType.PURE_MANADRAIN).projector(p.src, self.x, self.y, DamageType.PURE_MANADRAIN, {dam=dam_crit})
 			p.src.__project_source = nil
 
 			local mana_gained = p.src:callTalent(p.src.T_DRAINING_GAZE, "getManaGain")

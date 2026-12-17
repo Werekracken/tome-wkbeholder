@@ -92,7 +92,6 @@ newTalent{
 		end end
 
 		-- Randomly pick a target
-		local tg = {type="hit", range=1, talent=t}
 		for i = 1, targnum do
 			if #tgts <= 0 then break end
 			local a, id = rng.table(tgts)
@@ -119,11 +118,6 @@ newTalent{
 		return true
 	end,
 	info = function(self, t)
-		local weapon_damage = getTentacle(self).dam
-		local weapon_range = getTentacle(self).dam * getTentacle(self).damrange
-		local weapon_atk = getTentacle(self).atk
-		local weapon_apr = getTentacle(self).apr
-		local weapon_crit = getTentacle(self).physcrit
 		return ([[You passively strike a foe each turn if able. This attack will avoid hitting dazed or sleeping targets.]]):format()
 	end,
 }
@@ -203,7 +197,7 @@ newTalent{
 			end
 			target:pull(self.x, self.y, tg.range)
 			local acc_id = self:addTemporaryValue("combat_atk", 100)
-			local speed, hit = self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
+			self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
 			self:removeTemporaryValue("combat_atk", acc_id)
 		end
 		return true
@@ -251,7 +245,7 @@ newTalent{
 		until is_corner_blocked or not lx or not ly or game.level.map:checkAllEntities(lx, ly, "block_move", self)
 		if not tx or not ty or core.fov.distance(x, y, tx, ty) >= 2 then return nil end
 
-		local speed, hit = self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
+		local _, hit = self:attackTargetWith(target, getTentacle(self), nil, t.getDamage(self, t))
 		if hit then
 			local ox, oy = self.x, self.y
 			self:move(tx, ty, true)

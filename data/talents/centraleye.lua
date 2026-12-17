@@ -40,7 +40,6 @@ newTalent{
 		return 100*self:combatScale(tl, 0.2, 1, 0.3, 5)
 	end,
 	getManaGain = function(self, t)
-		local gem_multiplier = 1+getGemLevel(self)*0.3
 		return self:combatScale(self:combatSpellpower(), 0.8, 10, 1.25, 40)*self:combatTalentScale(t, 1, 2, 0.6)
 	end,
 	getCooldownPenalty = function(self, t)
@@ -184,17 +183,17 @@ newTalent{
 
 		--Apply additional nonsense with Intensify Gaze active
 		if self:isTalentActive(self.T_INTENSIFY_GAZE) then
-			local p = self.sustain_talents["T_INTENSIFY_GAZE"]
+			local ip = self.sustain_talents["T_INTENSIFY_GAZE"]
 
-			p.effect_intense = game.level.map:addEffect(self, eff_x, eff_y, 2, engine.DamageType.MANADRAIN_GAZE_PLUS, {dam=dam,dur=1,power_check=self:combatSpellpower()},1, dir, self:getTalentTarget(t).eye_angle or 55, {type="manadrain", only_one = false}, nil, 0, 0)
+			ip.effect_intense = game.level.map:addEffect(self, eff_x, eff_y, 2, engine.DamageType.MANADRAIN_GAZE_PLUS, {dam=dam,dur=1,power_check=self:combatSpellpower()},1, dir, self:getTalentTarget(t).eye_angle or 55, {type="manadrain", only_one = false}, nil, 0, 0)
 
-			p.effect_intense.grids = grids
+			ip.effect_intense.grids = grids
 
 			--Patch particle grids in, bit messy but works
-			p.effect_intense.particles = {}
+			ip.effect_intense.particles = {}
 			for px, ys in pairs(grids) do
 				for py, _ in pairs(ys) do
-					p.effect_intense.particles[#p.effect_intense.particles+1] = game.level.map:particleEmitter(px, py, 1, "manadrain", {})
+					ip.effect_intense.particles[#ip.effect_intense.particles+1] = game.level.map:particleEmitter(px, py, 1, "manadrain", {})
 				end
 			end
 		end
@@ -213,7 +212,7 @@ newTalent{
 			if self:isTalentActive(self.T_INTENSIFY_GAZE) then
 				--Check this is the last action of the last turn when the beholder will have the sustain ready.
 				if self.sustain_talents.T_INTENSIFY_GAZE.beholder_sustain_dur <= (self.energyBase + game.energy_to_act*self:combatMovementSpeed(self.x, self.y))/game.energy_to_act then
-				 	self:forceUseTalent(self.T_INTENSIFY_GAZE, {ignore_energy=true})
+					self:forceUseTalent(self.T_INTENSIFY_GAZE, {ignore_energy=true})
 				end
 			end
 			t.drawGaze(self, t)
@@ -230,8 +229,8 @@ newTalent{
 		--Cancel other gazes
 		local acts = {}
 		for tid, p in pairs(self.sustain_talents) do
-			local t = self:getTalentFromId(tid)
-			if t.is_gaze then
+			local gaze = self:getTalentFromId(tid)
+			if gaze.is_gaze then
 				for act, _ in pairs(p.actors_in_gaze) do
 					acts[act]=true
 				end
@@ -318,11 +317,11 @@ newTalent{
 			return
 		end
 		self:project(tg, x, y, function(px, py)
-			local target = game.level.map(px, py, Map.ACTOR)
-			if target:canBe("instakill") then
-				target:setEffect(target.EFF_TEMPORAL_SWAP, t.getduration(self), {src=self})
+			local victim = game.level.map(px, py, Map.ACTOR)
+			if victim:canBe("instakill") then
+				victim:setEffect(victim.EFF_TEMPORAL_SWAP, t.getduration(self), {src=self})
 			else
-				game.logSeen(target, "%s resists the temporal swap!", target.name:capitalize())
+				game.logSeen(victim, "%s resists the temporal swap!", victim.name:capitalize())
 			end
 		end)
 		return true
@@ -408,20 +407,6 @@ newTalent{
 		local num = self:getTalentLevel(t)
 		return self:combatScale(num, 0.25, 0.7, 0.5, 3.5)*100
 	end,
-	on_pre_use = function(self, t, silent)
-	if self:hasEffect(self.EFF_DRAINED_CENTRAL_EYE) then
-		if not silent  then
-			game.logPlayer(self, "Your central eye is too drained to use this power!")
-		end
-		return false
-	end
-	if self:hasEffect(self.EFF_BLINDED) then
-		if not silent  then
-			game.logPlayer(self, "You cannot use your central eye while blind!")
-		end
-		return false
-	end
-	return true end,
 	--target = function(self, t) return {type="hit",range= 1} end,
 	target = function(self, t) return {type="cone",range= 0,radius=t.true_range(self,t),selffire=false,talent=t} end,
 	on_learn = function(self, t) self:attr("manaburn_resist",2) end,
@@ -462,13 +447,9 @@ newTalent{
 		return true
 	end,
 	info = function(self, t)
-		local radius = t.true_range(self,t)
-		local dam = t.getDamage(self, t)
-		local field_duration = t.getDuration(self,t)
 		local dur = t.getDuration(self, t)
 		local eye_cooldown = t.getEyeCooldown(self, t)
 		local silence_dur = t.getSilenceDuration(self, t)
-		local immunity_dur = t.getImmunityDuration(self, t)
 		local stun_resist_pen = t.getResistPenetration(self,t)*100
 		local projectile_slow = t.getProjectileSlow(self, t)
 		return ([[Intensify your gaze, evoking an enhanced effect according to whichever gaze is active. After %d turns, your eye will be exhausted and will close for %d turns.

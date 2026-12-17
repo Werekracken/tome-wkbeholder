@@ -45,7 +45,6 @@ newTalent{
 		local x, y = self:getTarget(tg)
 		local critboost = 0
 		local nb = 1
-		local dazechance = 25
 		if self:knowTalent(self.T_LIGHTNING_FOCUS) then
 			local r = self:getTalentFromId(self.T_LIGHTNING_FOCUS)
 			critboost = r.getBonusCrit(self,r)
@@ -83,7 +82,6 @@ newTalent{
 		local fx = x
 		local fy = y
 		local affected = {}
-		local first = nil
 		local actor = game.level.map(x, y, Map.ACTOR)
 		--if not fx or not fy then return nil end
 		if nb > 1 and realdam>0 then
@@ -116,17 +114,14 @@ newTalent{
 				targets[#targets+1] = act[1]
 			end
 
-			local sx, sy = self.x, self.y
-			for i, actor in ipairs(targets) do
+			for i, jump in ipairs(targets) do
 				local tgr = {type="beam", range=self:getTalentRange(t), selffire=false, talent=t, x=fx, y=fy}
-				print("[Lightning Eye] jumping from", fx, fy, "to", actor.x, actor.y)
+				print("[Lightning Eye] jumping from", fx, fy, "to", jump.x, jump.y)
 				local dam = final_damage
-				self:project(tgr, actor.x, actor.y, DamageType.LIGHTNING_DAZE, {dam=(dam - dam*(i/(nb+1)) ), daze=freezeper or 0, power_check = spower})
-				if core.shader.active() then game.level.map:particleEmitter(fx, fy, math.max(math.abs(actor.x-fx), math.abs(actor.y-fy)), "lightning_beam", {tx=actor.x-fx, ty=actor.y-fy}, {type="lightning"})
-				else game.level.map:particleEmitter(fx, fy, math.max(math.abs(actor.x-fx), math.abs(actor.y-fy)), "lightning_beam", {tx=actor.x-fx, ty=actor.y-fy})
+				self:project(tgr, jump.x, jump.y, DamageType.LIGHTNING_DAZE, {dam=(dam - dam*(i/(nb+1)) ), daze=freezeper or 0, power_check = spower})
+				if core.shader.active() then game.level.map:particleEmitter(fx, fy, math.max(math.abs(jump.x-fx), math.abs(jump.y-fy)), "lightning_beam", {tx=jump.x-fx, ty=jump.y-fy}, {type="lightning"})
+				else game.level.map:particleEmitter(fx, fy, math.max(math.abs(jump.x-fx), math.abs(jump.y-fy)), "lightning_beam", {tx=jump.x-fx, ty=jump.y-fy})
 				end
-
-				sx, sy = actor.x, actor.y
 			end
 		end
 

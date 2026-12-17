@@ -79,6 +79,8 @@ files["data/talents/"] = {
 -- globals, and set globals such as base_size that the engine reads back.
 files["overload/data/gfx/particles/"] = {
   allow_defined_top = true,
+  -- base_size is read back by the engine, not by the file itself.
+  ignore = { "131/base_size" },
   read_globals = {
     "tx", "ty", "dx", "dy", "radius", "size", "spread", "nb_circles",
     "distortion_factor", "life",
@@ -86,7 +88,17 @@ files["overload/data/gfx/particles/"] = {
   },
 }
 
--- The UI superload sets game.tooltip_x/y the same way the base Minimalist does.
+-- These superloads replace whole base-game functions with copies of them, so
+-- they keep the base code's shadowed and unused locals; edits stay minimal so
+-- the copies can still be compared with upstream. The Minimalist copy also sets
+-- game.tooltip_x/y as the base game does.
 files["superload/mod/class/uiset/Minimalist.lua"] = {
   globals = { "game" },
+  ignore = { "211", "421", "431", "432" },
+}
+files["superload/engine/Target.lua"] = {
+  ignore = { "211" },
+}
+files["superload/mod/class/Actor.lua"] = {
+  ignore = { "411", "421" },
 }

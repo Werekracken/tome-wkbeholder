@@ -64,9 +64,8 @@ newTalent{
 			spower = self:combatSpellpower() * freezeper/100
 		end
 		if not x or not y then return nil end
-		local grids = nil
 		if extra_hits == 0 then
-		grids = self:project(tg, x, y, DamageType.COLD, final_damage)
+		self:project(tg, x, y, DamageType.COLD, final_damage)
 		else
 		local targets = {}
 		self:project(tg, x, y, function(bx, by)

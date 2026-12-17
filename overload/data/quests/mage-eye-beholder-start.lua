@@ -17,8 +17,6 @@
 -- Nicolas Casalini "DarkGod"
 -- darkgod@te4.org
 
-local ActorInventory = require "engine.interface.ActorInventory"
-
 name = "Crash Landing"
 desc = function(self, who)
 	local desc = {}
