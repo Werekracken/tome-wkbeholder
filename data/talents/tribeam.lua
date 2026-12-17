@@ -73,7 +73,7 @@ newTalent{
 			local r = self:getTalentFromId(self.T_BEHOLDER_FOCUS)
 			boost = r.get_bonus_crit(self,r)
 		end
-		self:setEffect(self.EFF_DRAINED_CENTRAL_EYE, 20, {power=1,boost=boost}) --,spower=spellpowerboost})
+		self:setEffect(self.EFF_DRAINED_CENTRAL_EYE, t.getCentralEyeCooldown(self, t), {power=1,boost=boost})
 		-- self:setEffect(self.EFF_EMPOWERED_MAGIC, 10, {power=spower})
 		return true
 	end,
