@@ -166,7 +166,7 @@ newTalent{
 			-- self:getTalentRange(t), {delta_x=dx, delta_y=dy}, grids
 			self:getTalentRange(t), dir, self:getTalentTarget(t).eye_angle or 55,
 			--overlay
-			engine.Entity.new{alpha=40, display='', back_color=colors.VIOLET},
+			engine.Entity.new{alpha=30, display='', back_color=colors.VIOLET},
 			--update_fct, selffire, friendlyfire
 			nil, 0, 0
 		)
