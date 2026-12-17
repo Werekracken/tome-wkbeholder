@@ -64,83 +64,35 @@ newTalent{
 			spower = self:combatSpellpower() * freezeper/100
 		end
 		if not x or not y then return nil end
-		if extra_hits == 0 then
-		self:project(tg, x, y, DamageType.COLD, final_damage)
-		else
+
+		-- Collect everyone in the path, nearest first. With Frost Focus the beam
+		-- pierces extra targets, each taking less damage than the one before.
 		local targets = {}
 		self:project(tg, x, y, function(bx, by)
-						local actor2 = game.level.map(bx, by, Map.ACTOR)
-						if actor2 then
-							print(actor2.name)
-							local dist =math.sqrt((bx-self.x)^2 +(by-self.y)^2)
-							print(dist)
-							table.insert(targets,dist,{x=bx,y=by})
-						end
-					end)
-		local hit_count = 1
-		print("start")
-		print(extra_hits+1)
-		--table.sort(targets)
+			local actor2 = game.level.map(bx, by, Map.ACTOR)
+			if actor2 and actor2 ~= self then
+				targets[#targets+1] = {x=bx, y=by, dist=core.fov.distance(self.x, self.y, bx, by)}
+			end
+		end)
+		table.sort(targets, function(a, b) return a.dist < b.dist end)
 
-		table.foreach(targets,function (index, value)
-				print(hit_count)
-				local bx=value.x
-				local by=value.y
-				local actor2 = game.level.map(bx, by, Map.ACTOR)
-				print(actor2)
-					if actor2 and hit_count<=extra_hits+1 then
-						print(actor2.name)
-						print(hit_count)
-						local dam_inst = final_damage * (1+extra_hits-hit_count)/(extra_hits) * .75 + .25*final_damage
-						print (dam_inst)
-						DamageType.defaultProjector(self, bx, by, DamageType.COLD, dam_inst)
-						hit_count=hit_count+1
+		for hit_count = 1, math.min(#targets, extra_hits + 1) do
+			local bx, by = targets[hit_count].x, targets[hit_count].y
+			local dam_inst = final_damage
+			if extra_hits > 0 then
+				dam_inst = final_damage * (1+extra_hits-hit_count)/(extra_hits) * .75 + .25*final_damage
+			end
+			DamageType:get(DamageType.COLD).projector(self, bx, by, DamageType.COLD, dam_inst)
 
-						if freezeper>0 then
-							actor2:setEffect(actor2.EFF_FROZEN, freezeper/15, {hp=dam_inst * 1.5, apply_power=spower, min_dur=1})
-						end
-					end
-			end)
-
-			-- for i, v in ipairs(targets) do
-				-- print(hit_count)
-				-- local bx=v.x
-				-- local by=v.y
-				-- local actor2 = game.level.map(bx, by, Map.ACTOR)
-				-- print(actor2)
-					-- if actor2 and hit_count<=extra_hits+1 then
-						-- print(actor2.name)
-						-- print(hit_count)
-						-- local dam_inst = final_damage * (1+extra_hits-hit_count)/(extra_hits) * .75 + .25*final_damage
-						-- print (dam_inst)
-						-- DamageType.defaultProjector(self, bx, by, DamageType.COLD, dam_inst)
-						-- hit_count=hit_count+1
-
-						-- if freezeper>0 then
-							-- actor2:setEffect(actor2.EFF_FROZEN, freezeper/15, {hp=dam_inst * 1.5, apply_power=spower, min_dur=1})
-						-- end
-					-- end
-			-- end
-
+			local actor2 = game.level.map(bx, by, Map.ACTOR)
+			if freezeper > 0 and actor2 and not actor2.dead then
+				actor2:setEffect(actor2.EFF_FROZEN, freezeper/15, {hp=dam_inst * 1.5, apply_power=spower, min_dur=1})
+			end
 		end
-		local _ _, x, y = self:canProject(tg, x, y)
 
+		local _
+		_, x, y = self:canProject(tg, x, y)
 		game.level.map:particleEmitter(self.x, self.y, tg.radius, "frostlaser", {tx=x-self.x, ty=y-self.y})
-
-		-- if self:knowTalent(self.T_FREEZE_RAY) then
-			-- local z = self:getTalentFromId(self.T_FREEZE_RAY)
-			-- local freezeper = z.getFreezeper(self,z)
-			-- local spower = self:combatSpellpower() * freezeper/100
-			-- for x, yy in pairs(grids) do
-				-- for y, _ in pairs(grids[x]) do
-					-- local a = game.level.map(x, y, Map.ACTOR)
-					-- if a then
-						-- a:setEffect(a.EFF_FROZEN, freezeper/15, {hp=final_damage * 1.5, apply_power=spower, min_dur=1})
-						-- --tgts[#tgts+1] = a
-					-- end
-				-- end
-			-- end
-		-- end
 
 		game:playSoundNear(self, "talents/ice")
 		--self:setEffect(self.EFF_DRAINED_EYESTALKS, 10, {power=1})
