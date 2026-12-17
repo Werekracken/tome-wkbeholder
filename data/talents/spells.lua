@@ -131,7 +131,6 @@ mage_stage_5 = function(self)
 	self:attr("size_category",1)
 	self:attr("avoid_pressure_traps",1)
 	self:attr("unused_talents",1)
-	self.max_life = self.max_life + self.level
 	self.true_moddable_tile_base = "beholder_phase_5.png"
 	self.closed_moddable_tile_base = "beholder_phase_5_closedeye.png"
 	if not self:isTalentActive(self.T_BEHOLDER_CLOAKING) then
