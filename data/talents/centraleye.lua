@@ -379,6 +379,10 @@ newTalent{
 		return math.max(c - 2*gem_level, 0)
 	end,
 	mode = "sustained",
+	iconOverlay = function(self, t, p)
+		if not p.beholder_sustain_dur or p.beholder_sustain_dur <= 0 then return "" end
+		return tostring(p.beholder_sustain_dur), "buff_font"
+	end,
 	mana = 10,
 	true_range = function(self, t)
 		local r = 5

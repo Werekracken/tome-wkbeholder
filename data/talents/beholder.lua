@@ -425,6 +425,10 @@ newTalent{
 	name = "Direct Gaze",
 	type = {"race/beholder-other", 1},
 	mode = "sustained",
+	iconOverlay = function(self, t, p)
+		if not p.beholder_sustain_dur or p.beholder_sustain_dur <= 0 then return "" end
+		return tostring(p.beholder_sustain_dur), "buff_font"
+	end,
 	no_energy = true,
 	cooldown = function(self, t) return 6 - math.floor(self:getTalentTypeLevelRaw("spell/central-eye") / 5) end,
 	target = function(self, t) return {type="hit", range=10, talent=t} end,
