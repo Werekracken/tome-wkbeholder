@@ -28,12 +28,12 @@ function tests.test_other_characters_get_tomes_own_functions_with_nothing_change
 		project = {"engine/interface/ActorProject", human, bolt, 6, 5, "FIRE", 10, {}},
 		block_move = {"mod/class/Grid", {door_opened = "FLOOR"}, 6, 5, human, true, true},
 		learnType = {"mod/dialogs/LevelupDialog", {actor = setmetatable({talents_types_def = w.trees}, {__index = human})}, "spell/death-eye", true},
-		-- The addon drops what these return.
+		-- ToME's own return nothing here.
 		useEnergy = {"mod/class/Actor", human, 500, no_result = true},
 		init = {"mod/class/Actor", human, {}, true, no_result = true},
-		bumpInto = {"mod/class/interface/Combat", human, enemy, 6, 5, no_result = true},
+		bumpInto = {"mod/class/interface/Combat", human, enemy, 6, 5},
 		changeLevelReal = {"mod/class/Game", {player = human}, 2, "trollmire", {}, no_result = true},
-		realDisplay = {"engine/Target", target, 0, 0, no_result = true},
+		realDisplay = {"engine/Target", target, 0, 0, function() end, no_result = true},
 	} do
 		local result, calls = call(w, unpack(case, 1, 1), method, unpack(case, 2))
 		lu.assertEquals(#calls, 1, method)
