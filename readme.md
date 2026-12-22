@@ -6,6 +6,7 @@
   - [Mage Eye class](#mage-eye-class)
     - [Generic trees](#generic-trees)
     - [Class trees](#class-trees)
+  - [Testing](#testing)
   - [Changelog](#changelog)
 
 ---
@@ -53,6 +54,10 @@ Mage eyes focus on harnessing the powers of their eyestalks.
 - spell/central-eye: Central eye anti-magic abilities
 - spell/tri-beam (locked): Refocus your central eye's energies. You must reach the 3rd beholder growth stage to be able to learn this talent tree.
 - spell/death-eye (locked): Death eye abilities. You must reach the 5th beholder growth stage to be able to learn this talent tree.
+
+## Testing
+
+See [TESTING.md](TESTING.md) for how the addon is tested and how to run the checks.
 
 ## Changelog
 
