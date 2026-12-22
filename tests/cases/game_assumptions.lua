@@ -41,7 +41,7 @@ function tests.test_the_functions_the_addon_wraps_take_the_same_arguments()
 	end
 	-- ToME also passes itself a third argument, which the addon drops: it only makes overlapping areas brighter.
 	local _, params = gamecode.source(gamecode.engine("engine/Target.lua"), "realDisplay")
-	lu.assertStrContains(params, "dispx, dispy")
+	gamecode.assertHas(params, "dispx, dispy", "realDisplay")
 end
 
 function tests.test_tome_still_triggers_the_hooks()
@@ -53,7 +53,7 @@ function tests.test_tome_still_triggers_the_hooks()
 	code = table.concat(code, "\n")
 	local count = 0
 	for hook in engine.code("hooks/load.lua"):gmatch('bindHook%("([^"]+)"') do
-		lu.assertTrue(code:find('"'..hook..'"', 1, true) ~= nil, hook)
+		gamecode.assertHas(code, '"'..hook..'"')
 		count = count + 1
 	end
 	lu.assertTrue(count > 5)
@@ -104,18 +104,18 @@ function tests.test_the_places_and_things_a_beholder_starts_with_exist()
 	for _, text in pairs(artifacts) do table.insert(objects, text) end
 	objects = table.concat(objects, "\n")
 	for name in engine.code("data/birth/races/beholder.lua"):gmatch('defined="([^"]+)"') do
-		lu.assertTrue(objects:find('define_as = "'..name..'"', 1, true) ~= nil, name)
+		gamecode.assertHas(objects, 'define_as = "'..name..'"')
 	end
 	gamecode.dlc("orcs", "tome-orcs/data/zones/town-kruk/zone.lua")
 	gamecode.dlc("orcs", "tome-orcs/data/quests/kruk-invasion.lua")
-	lu.assertStrContains(gamecode.dlc("orcs", "tome-orcs/data/birth/races/orc.lua"), '"playerpop", "orc"')
+	gamecode.assertHas(gamecode.dlc("orcs", "tome-orcs/data/birth/races/orc.lua"), '"playerpop", "orc"', "orc.lua")
 end
 
 function tests.test_the_dlc_classes_still_choose_their_start_by_race()
 	for dlc, path in pairs{ashes = "tome-ashes-urhrok/data/birth/corrupted.lua", cults = "tome-cults/data/birth/demented.lua"} do
 		gamecode.need(dlc)
 		local code = gamecode.dlc(dlc, path)
-		lu.assertStrContains(code, 'self.descriptor.race == "Human"')
+		gamecode.assertHas(code, 'self.descriptor.race == "Human"', path)
 		local _, count = code:gsub("class_start_check = start_zone", "") -- the same one for both classes
 		lu.assertEquals(count, 2, dlc)
 	end

@@ -63,6 +63,8 @@ If the imitation goes stale, the two disagree.
 
 **Read the game's files, don't start the game.** ToME's archives (`.team`, `.teae`, `.teaac`) are zip files. `tests/support/gamecode.lua` reads files from them with Windows' own `tar`. No game code is copied into this repo.
 
+**Fail quickly and say what broke.** Checks on ToME's text use `gamecode.assertHas`, not LuaUnit's own text checks such as `assertStrContains`. Those put the whole text in the failure message, and with a large file that can take minutes and looks like a hang.
+
 ## Decisions
 
 | Decision | Why |
@@ -76,7 +78,7 @@ If the imitation goes stale, the two disagree.
 
 ## Adding a test
 
-1. A new talent or effect is covered by the loops in `tests/cases/beholder_powers.lua` as it is. Add a scenario there only for what makes it special, and it runs in both suites. For the other files, see the table above. Put a new test file in `tests/cases`, say at the top which suites it runs in, and add it to them in `tests/run.lua`.
+1. A new talent or effect is covered by the loops in `tests/cases/beholder_powers.lua` as it is. Add a scenario there only for what makes it special, and it runs in both suites. For the other files, see the table above. To check that ToME's text contains something, use `gamecode.assertHas`. Put a new test file in `tests/cases`, say at the top which suites it runs in, and add it to them in `tests/run.lua`.
 2. If the unit tests need a new stub, add it to `simple_world.lua` and keep it to a few lines.
 3. **Break the addon on purpose and check that the test fails.** For a bug fix, check that it fails without the fix.
 

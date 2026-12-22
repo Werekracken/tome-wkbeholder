@@ -81,6 +81,12 @@ end
 --- The paths of all files in an archive.
 function M.list(name) return run(('"%s" -tf "%s"'):format(tar, game_dir..archives[name])) end
 
+--- Check that some of ToME's text contains expected (plain text, not a pattern). Use this instead of
+-- LuaUnit's assertStrContains, which can take minutes to report a failure in a large file.
+function M.assertHas(text, expected, where)
+	if not text:find(expected, 1, true) then lu.fail((where or "ToME").." no longer has: "..expected) end
+end
+
 --- The source of a method defined as function _M:name(...), and its parameters.
 function M.source(text, name)
 	local source, params = ("\n"..text):match("\n(function _M:"..name.."%(([^)]*)%).-\nend)\n")
