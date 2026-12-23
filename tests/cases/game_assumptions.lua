@@ -33,15 +33,13 @@ function tests.test_the_functions_the_addon_wraps_take_the_same_arguments()
 		{"tome", "mod/class/interface/Combat.lua", "bumpInto", "target, x, y"},
 		{"tome", "mod/dialogs/LevelupDialog.lua", "learnType", "tt, v"},
 		{"engine", "engine/Target.lua", "getType", "t"},
+		{"engine", "engine/Target.lua", "realDisplay", "dispx, dispy, display_highlight"},
 		{"engine", "engine/interface/ActorProject.lua", "project", "t, x, y, damtype, dam, particles"},
 	} do
 		local archive, path, name, expected = unpack(case)
 		local _, params = gamecode.source(gamecode[archive](path), name)
 		lu.assertEquals(params, expected, name)
 	end
-	-- ToME also passes itself a third argument, which the addon drops: it only makes overlapping areas brighter.
-	local _, params = gamecode.source(gamecode.engine("engine/Target.lua"), "realDisplay")
-	gamecode.assertHas(params, "dispx, dispy", "realDisplay")
 end
 
 function tests.test_tome_still_triggers_the_hooks()
@@ -62,9 +60,7 @@ end
 function tests.test_the_talents_effects_and_trees_the_addon_names_exist()
 	local w, code = real_world.new(gamecode), addonCode()
 	-- The addon still asks for these, which it or ToME removed. That causes no errors.
-	local removed = {
-		T_PARALYZING_GAZE = true, EFF_MASTERED_THE_GAZE = true, T_GREATER_TELEKINETIC_GRASP = true, T_FRENZIED_PSIFIGHTING = true,
-	}
+	local removed = {T_PARALYZING_GAZE = true, EFF_MASTERED_THE_GAZE = true, T_GREATER_TELEKINETIC_GRASP = true}
 	for prefix, list in pairs{["T_"] = w.talents, ["EFF_"] = w.effects} do
 		for name in code:gmatch("%f[%w_]"..prefix.."[A-Z_]+") do
 			lu.assertTrue(removed[name] or list[name] ~= nil, name)

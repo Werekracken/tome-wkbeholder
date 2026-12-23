@@ -343,6 +343,11 @@ return function(newWorld)
 			lu.assertTrue(w.use(beholder, "T_BEHOLDER_CLOAKING"))
 			lu.assertEquals(beholder.faction, faction)
 			lu.assertEquals(beholder.moddable_tile, "human_male")
+			local disguise = beholder.moddable_tile_base
+			beholder:setEffect(beholder.EFF_DRAINED_CENTRAL_EYE, 3, {})
+			lu.assertEquals(beholder.moddable_tile_base, disguise)
+			beholder:removeEffect(beholder.EFF_DRAINED_CENTRAL_EYE)
+			lu.assertEquals(beholder.moddable_tile_base, disguise)
 			lu.assertTrue(w.use(beholder, "T_BEHOLDER_CLOAKING"))
 			for field, value in pairs(before) do lu.assertEquals(beholder[field], value, campaign..": "..field) end
 			lu.assertEquals(beholder.moddable_tile, "runic_golem")
@@ -362,6 +367,15 @@ return function(newWorld)
 		enemy:removeEffect(enemy.EFF_DAZED)
 		beholder:useEnergy(1000)
 		lu.assertTrue(enemy.life < 1000)
+		lu.assertEquals(friend.life, 1000)
+
+		-- As many as ToME's own weapon strikes in the same frenzy.
+		local second = w.caster(9, 10, "enemies")
+		enemy.life = 1000
+		beholder:setEffect(beholder.EFF_PSIFRENZY, 3, {power = 2, damage = 0})
+		beholder:useEnergy(1000)
+		lu.assertTrue(enemy.life < 1000)
+		lu.assertTrue(second.life < 1000)
 		lu.assertEquals(friend.life, 1000)
 	end
 
@@ -414,7 +428,7 @@ return function(newWorld)
 		local gems = {}
 		for i, color in ipairs{"red", "blue"} do
 			gems[i] = w.object{
-				name = color.." gem", type = "gem", subtype = color, material_level = 2 * i,
+				name = color.." gem", type = "gem", subtype = color, material_level = 2 * i, stacking = true, identified = true,
 				imbue_powers = {inc_stats = {[beholder.STAT_CUN] = 5 * i}},
 			}
 			beholder:addObject(pack, gems[i])
@@ -434,6 +448,19 @@ return function(newWorld)
 		lu.assertEquals({#pack, pack[1]}, {1, gems[1]})
 		lu.assertEquals(beholder:getCun(), cunning + 10)
 		lu.assertEquals(beholder:getMag(), before + 2) -- only the new gem's bonuses are left
+
+		-- A gem from a stack leaves the rest of the stack in the pack, where it can go back to.
+		lu.assertTrue(gems[1]:stack(w.object{
+			name = gems[1].name, type = "gem", subtype = "red", material_level = 2, stacking = true, identified = true,
+			imbue_powers = gems[1].imbue_powers,
+		}))
+		local function owned() return ring.Gem:getNumber() + pack[1]:getNumber() + (pack[2] and pack[2]:getNumber() or 0) end
+		lu.assertEquals(owned(), 3)
+		for _, gem in ipairs{gems[1], gems[2], gems[1]} do
+			socket(gem)
+			beholder:sortInven(pack)
+			lu.assertEquals({owned(), ring.Gem:getNumber()}, {3, 1})
+		end
 
 		beholder:removeObject(beholder:getInven("FINGER"), 1)
 		lu.assertEquals(beholder:getCun(), cunning)

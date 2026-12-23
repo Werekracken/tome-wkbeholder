@@ -22,7 +22,7 @@ newEntity{ base = "BASE_RING",
 			local BeholderStats = require "engine.interface.ActorStats"
 
 			d = who:showInventory("Use which gem?", who:getInven("INVEN"), function(gem) return gem.type == "gem" and gem.imbue_powers and gem.material_level end,
-				function(gem, gem_item)
+				function(_, gem_item)
 				who:onTakeoff(self)
 				local name_old=self.name
 				local old_hotkey
@@ -42,9 +42,10 @@ newEntity{ base = "BASE_RING",
 				self.wielder = { inc_stats = {[BeholderStats.STAT_MAG] = 1,[BeholderStats.STAT_WIL] = 1,},combat_armor = 1}
 				self.name = "Ring of Command"
 				self.image ="object/artifact/beholder_bracelet_base.png"
+				-- The chosen item can be a stack, of which only one gem goes into the ring.
+				local gem = who:removeObject(who:getInven("INVEN"), gem_item)
 				self.Gem=gem
 				if gem then
-					who:removeObject(who:getInven("INVEN"), gem_item)
 					self.wielder = { inc_stats = {[BeholderStats.STAT_MAG] = 1+math.floor(gem.material_level/2),[BeholderStats.STAT_WIL] = 1+math.floor(gem.material_level/2),},combat_armor = 1+2*gem.material_level}
 					self.material_level=gem.material_level
 					if gem.subtype =="black" then

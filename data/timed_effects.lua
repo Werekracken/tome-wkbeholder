@@ -65,13 +65,18 @@ newEffect{
 	activate = function(self, eff)
 		if self:knowTalent(self.T_BEHOLDER_INVIGORATE) then eff.spower = self:callTalent(self.T_BEHOLDER_INVIGORATE, "getSpellPowerBoost") end
 		eff.tmpid2 = self:addTemporaryValue("combat_spellpower", eff.spower)
-		self.moddable_tile_base = self.closed_moddable_tile_base
+		-- The disguise has no eye to close.
+		if not self:isTalentActive(self.T_BEHOLDER_CLOAKING) then
+			self.moddable_tile_base = self.closed_moddable_tile_base
+		end
 		self:updateModdableTile()
 	end,
 	deactivate = function(self, eff)
 		self:removeTemporaryValue("combat_spellpower", eff.tmpid2)
 		self:removeAllMOs()
-		self.moddable_tile_base = self.true_moddable_tile_base
+		if not self:isTalentActive(self.T_BEHOLDER_CLOAKING) then
+			self.moddable_tile_base = self.true_moddable_tile_base
+		end
 		self:updateModdableTile()
 	end,
 	on_merge = function(self, old_eff, new_eff)

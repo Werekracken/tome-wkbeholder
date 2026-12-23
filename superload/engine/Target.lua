@@ -22,8 +22,8 @@ end
 
 local base_realDisplay = _M.realDisplay
 
-function _M:realDisplay(dispx, dispy)
-	base_realDisplay(self,dispx,dispy)
+function _M:realDisplay(dispx, dispy, custom_highlight)
+	base_realDisplay(self,dispx,dispy,custom_highlight)
 
 	local final_x, final_y
 

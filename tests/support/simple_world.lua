@@ -297,9 +297,23 @@ local function newActorClass(env, defs)
 		return true
 	end
 	function Actor:removeObject(inven, item)
-		local o = table.remove(self:getInven(inven), item)
+		inven = self:getInven(inven)
+		local o = inven[item]
+		if o.stacked and #o.stacked > 0 then return table.remove(o.stacked) end -- one from the stack, not o itself
+		table.remove(inven, item)
 		if inven.worn then self:onTakeoff(o) end
 		return o
+	end
+	function Actor:sortInven(inven)
+		for i = #inven, 2, -1 do
+			for j = 1, i - 1 do
+				if inven[j].name == inven[i].name then
+					inven[j]:stack(inven[i])
+					table.remove(inven, i)
+					break
+				end
+			end
+		end
 	end
 	function Actor:onWear(o)
 		if o.on_wear then o:on_wear(self) end
@@ -477,7 +491,7 @@ function M.new(more)
 
 	-- What the addon uses of ToME's own talents and effects
 	for name in ("RUSH DISENGAGE HACK_N_BACK SWITCH_PLACE"):gmatch("%S+") do env.newTalent{name = name, type = {"other"}} end
-	for name in ("BLINDED FROZEN BURNING PANICKED DISARMED REGENERATION INSIDIOUS_POISON DAZED SILENCED SLEEP"):gmatch("%S+") do env.newEffect{name = name} end
+	for name in ("BLINDED FROZEN BURNING PANICKED DISARMED REGENERATION INSIDIOUS_POISON DAZED SILENCED SLEEP PSIFRENZY"):gmatch("%S+") do env.newEffect{name = name} end
 	env.newBirthDescriptor{type = "world", name = "Maj'Eyal", descriptor_choices = {race = {__ALL__ = "disallow"}}}
 	for _, d in ipairs(more and more.births or {}) do env.newBirthDescriptor(d) end
 
@@ -522,7 +536,18 @@ function M.new(more)
 		return actor
 	end
 
-	function world.object(props) return setmetatable(props, {__index = {getName = function(o) return o.name end}}) end
+	local Object = {}
+	function Object:getName() return self.name end
+	function Object:getNumber() return 1 + #(self.stacked or {}) end
+	function Object:stack(other)
+		assert(other ~= self, "stacked an item onto itself") -- an error in ToME too
+		self.stacked = self.stacked or {}
+		for _, o in ipairs(other.stacked or {}) do table.insert(self.stacked, o) end
+		other.stacked = nil
+		table.insert(self.stacked, other)
+		return true
+	end
+	function world.object(props) return setmetatable(props, {__index = Object}) end
 
 	function world.ring()
 		local ring
